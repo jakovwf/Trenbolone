@@ -1,0 +1,113 @@
+@if (isLoading()) {
+<section class="product-page py-5" aria-label="Učitavanje proizvoda" aria-busy="true">
+  <div class="container">
+    <div class="row g-5 product-page-skeleton">
+      <div class="col-12 col-md-6">
+        <div class="skeleton-box skeleton-product-image"></div>
+      </div>
+      <div class="col-12 col-md-6 d-flex flex-column justify-content-center">
+        <div class="skeleton-box skeleton-category"></div>
+        <div class="skeleton-box skeleton-title"></div>
+        <div class="skeleton-box skeleton-text"></div>
+        <div class="skeleton-box skeleton-text short"></div>
+        <div class="skeleton-action mt-4">
+          <div class="skeleton-box skeleton-price"></div>
+          <div class="skeleton-box skeleton-button"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+} @else if (product()) {
+<section class="product-page product-page-loaded py-5">
+  <div class="container">
+    <div class="row g-5">
+      
+      <div class="col-12 col-md-6">
+        <div class="product-image-container b-rad12 d-flex align-items-center justify-content-center p-4 bg-tren-surface border border-tren shadow-sm">
+          <img 
+            [src]="product()!.imageUrl" 
+            [alt]="product()!.name" 
+            class="product-image img-fluid b-rad8"
+            style="max-height: 500px; object-fit: contain;"
+          />
+        </div>
+      </div>
+
+      <div class="col-12 col-md-6 d-flex flex-column justify-content-center">
+        
+        <div class="product-info-header mb-4">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <span class="text-tren-primary fw-bold text-uppercase small tracking-wider">
+              {{ product()!.categoryName ?? 'Kategorija' }}
+            </span>
+            @if (product()!.isNew) {
+              <app-ui-badge variant="success">Novo</app-ui-badge>
+            }
+          </div>
+          
+          <h1 class="display-5 fw-bold mb-3" style="color: var(--tren-text)">{{ product()!.name }}</h1>
+          
+          <p class="product-description text-tren-muted fs-5 lh-base">
+            {{ product()!.description || 'Opis trenutno nije dostupan.' }}
+          </p>
+        </div>
+
+        <div class="product-action-section p-4 bg-tren-surface border border-tren shadow-lg b-rad12">
+          <div class="price-wrapper mb-4">
+            @if (product()!.sale > 0) {
+              <div class="d-flex flex-column">
+                <span class="text-tren-danger fw-bold small text-uppercase mb-1">Popust aktiviran</span>
+                <div class="d-flex align-items-center gap-3">
+                  <h2 class="display-6 fw-bold text-tren-primary mb-0">
+                    {{ productPrice(product()!) | rsd }}
+                  </h2>
+                  <span class="text-tren-muted text-decoration-line-through fs-5">
+                    {{ product()!.price | rsd }}
+                  </span>
+                  <app-ui-badge variant="danger">-{{ product()!.sale }}%</app-ui-badge>
+                </div>
+              </div>
+            } @else {
+              <div class="d-flex flex-column">
+                <span class="text-tren-muted small text-uppercase mb-1">Cena proizvoda</span>
+                <h2 class="display-6 fw-bold text-tren-primary mb-0">
+                  {{ product()!.price | rsd }}
+                </h2>
+              </div>
+            }
+          </div>
+
+          <div class="action-footer">
+            @if (product()?.stockQuantity == 0) {
+              <div class="border border-tren border-dashed text-center py-3 rounded-3 mb-0 text-tren-muted" style="border-style: dashed !important;">
+                <i class="bi bi-x-circle me-2"></i> Trenutno nedostupno
+              </div>
+            } @else {
+              <app-ui-button 
+                [fullWidth]="true" 
+                type="button" 
+                variant="primary" 
+                class="btn-lg w-100 fw-bold" 
+                (click)="addItem()"
+              >
+                <i class="bi bi-cart-plus me-2"></i> DODAJ U KORPU
+              </app-ui-button>
+              
+              <div class="d-flex justify-content-center gap-4 mt-4 text-tren-muted small">
+                <span class="d-flex align-items-center gap-1">
+                  <i class="bi bi-shield-check text-tren-primary"></i> Garancija kvaliteta
+                </span>
+                <span class="d-flex align-items-center gap-1">
+                  <i class="bi bi-truck text-tren-primary"></i> Brza dostava
+                </span>
+              </div>
+            }
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+}

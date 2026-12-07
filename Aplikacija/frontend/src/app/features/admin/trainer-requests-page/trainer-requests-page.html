@@ -1,0 +1,96 @@
+<div class="container-fluid p-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h2 class="mb-1 text-tren-primary">Zahtevi za trenere</h2>
+      <p class="mb-0 text-tren-muted">Odobri korisnike koji žele da postanu treneri.</p>
+    </div>
+
+    <button class="btn trainer-btn" type="button" (click)="loadRequests()" [disabled]="isLoading">
+      <i class="bi bi-arrow-clockwise me-2"></i>
+      Osveži
+    </button>
+  </div>
+
+  @if (errorMessage) {
+    <app-alert type="error" [message]="errorMessage"></app-alert>
+  }
+
+  @if (successMessage) {
+    <app-alert type="success" [message]="successMessage"></app-alert>
+  }
+
+  <div class="requests-grid">
+    <section class="trainer-card">
+      <div class="trainer-header">
+        <h5 class="mb-0">Na čekanju</h5>
+        <span>{{ pendingRequests.length }}</span>
+      </div>
+
+      @if (isLoading) {
+        <div class="empty-state">
+          <span class="spinner-border spinner-border-sm text-tren-primary" role="status" aria-hidden="true"></span>
+        </div>
+      } @else if (pendingRequests.length === 0) {
+        <div class="empty-state">Nema novih zahteva.</div>
+      } @else {
+        <div class="request-list">
+          @for (request of pendingRequests; track request.id) {
+            <article class="request-item">
+              <div>
+                <h6>{{ request.userFullName }}</h6>
+                <p>@{{ request.username }} · {{ request.email }}</p>
+                @if (request.message) {
+                  <div class="request-message">{{ request.message }}</div>
+                }
+                <div class="request-profile">
+                  <p>{{ request.bio }}</p>
+                  <div class="request-tags">
+                    @for (item of request.specializations; track item) {
+                      <span>{{ item }}</span>
+                    }
+                    @for (item of request.certifications; track item) {
+                      <span class="muted">{{ item }}</span>
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <div class="request-actions">
+                <button class="btn approve-btn" type="button" (click)="approve(request)" [disabled]="actionId === request.id">
+                  Odobri
+                </button>
+                <button class="btn reject-btn" type="button" (click)="reject(request)" [disabled]="actionId === request.id">
+                  Odbij
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="trainer-card">
+      <div class="trainer-header">
+        <h5 class="mb-0">Obrađeni zahtevi</h5>
+      </div>
+
+      @if (reviewedRequests.length === 0) {
+        <div class="empty-state">Nema obrađenih zahteva.</div>
+      } @else {
+        <div class="reviewed-list">
+          @for (request of reviewedRequests; track request.id) {
+            <div class="reviewed-item">
+              <div>
+                <strong>{{ request.userFullName }}</strong>
+                <span>@{{ request.username }}</span>
+              </div>
+              <span class="status-pill" [class.approved]="request.status === 'Approved'" [class.rejected]="request.status === 'Rejected'">
+                {{ request.status === 'Approved' ? 'Odobren' : 'Odbijen' }}
+              </span>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  </div>
+</div>

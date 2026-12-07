@@ -1,0 +1,21 @@
+
+<section class="mx-3 mx-sm-5 mt-2 mb-2 px-2 px-sm-4 py-2 py-sm-3">
+  @if(this.error() === true){
+    <h3 class="my-5 w-100 text-center">Članarine trenutno nisu dostupne.</h3>
+}
+<div class="store-cards">
+   @if (isLoading()) {
+    @for (item of skeletonItems; track $index) {
+      <app-membership-shop-skeleton-card></app-membership-shop-skeleton-card>
+    }
+  } @else {
+    @for (membership of memberships(); track membership.id) {
+      <app-membership-shop-card
+        [membership]="membership"
+        (add)="addToCart($event)"
+        (buy)="buyNow($event)">
+      </app-membership-shop-card>
+    } 
+  }
+  </div>
+</section>

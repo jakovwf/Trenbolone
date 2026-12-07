@@ -1,0 +1,26 @@
+<div class="shop-type-changer mx-3 mx-sm-5 mt-3 px-2 px-sm-4 fw-bold">
+
+    <div class="w-100 mt-4 intro fw-normal">
+        <h1 class="text-tren-primary mb-2">Web prodavnica</h1>
+        <p class="text-tren-muted mb-2">Saznaj više o našim proizvodima ili članarinama.</p>
+      </div>
+    <button class="selectable-type" 
+        [class.currently-selected]="currentlySelected() === 'Product'"
+        routerLink="/shop"
+        (click)="this.switchShop('Product')">
+        Proizvodi</button>
+    <button class="selectable-type" 
+        [class.currently-selected]="currentlySelected() === 'Membership'"
+        routerLink="/shop/memberships"
+        (click)="this.switchShop('Membership')">
+        Članarine
+    </button>
+    
+</div>
+@if(currentlySelected() == 'Product'){
+    <app-product-search (filtersChange)="productFilters.set($event)"></app-product-search>
+    <app-product-list [filters]="productFilters()"></app-product-list>
+}
+@else{
+    <app-memberships-shop></app-memberships-shop>
+}

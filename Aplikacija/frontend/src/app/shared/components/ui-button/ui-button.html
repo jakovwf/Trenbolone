@@ -1,0 +1,11 @@
+<button
+  [type]="type()"
+  class="ui-button"
+  [class.primary]="variant() === 'primary'"
+  [class.outline]="variant() === 'outline'"
+  [class.full-width]="fullWidth()"
+  [class.no-hover-lift]="!liftOnHover()"
+  [disabled]="disabled() || !enabled()"
+>
+  <ng-content></ng-content>
+</button>

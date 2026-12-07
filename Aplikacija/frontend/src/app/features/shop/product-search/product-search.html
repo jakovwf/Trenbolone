@@ -1,0 +1,73 @@
+<section class="mx-3 mx-sm-5 mb-1 mt-3 px-2 px-sm-4 product-filter-wrapper">
+  <div class="product-search-row">
+    <input
+      type="text"
+      placeholder="Upiši ime proizvoda"
+      class="bg-tren-surface filter-control search-box"
+      (input)="onSearch($any($event.target).value)"
+    />
+
+    <button
+      type="button"
+      class="filter-toggle d-md-none"
+      (click)="toggleFilters()"
+      [attr.aria-expanded]="filtersOpen() && !filtersClosing()"
+    >
+      <i class="bi bi-list"></i> Filteri
+    </button>
+  </div>
+
+  <div
+    class="product-filters"
+    [class.mobile-open]="filtersOpen() || filtersClosing()"
+    [class.mobile-closing]="filtersClosing()"
+  >
+    <select
+      class="bg-tren-surface filter-control"
+      (change)="onCategory($any($event.target).value)"
+    >
+      <option value="">Sve kategorije</option>
+      @for (category of categories(); track category.id) {
+        <option [value]="category.id">{{ category.name }}</option>
+      }
+    </select>
+
+    <input
+      type="number"
+      min="0"
+      placeholder="Cena od"
+      class="bg-tren-surface filter-control price-control"
+      (input)="onMinPrice($any($event.target).value)"
+    />
+
+    <input
+      type="number"
+      min="0"
+      placeholder="Cena do"
+      class="bg-tren-surface filter-control price-control"
+      (input)="onMaxPrice($any($event.target).value)"
+    />
+
+    <label class="filter-check">
+      <input type="checkbox" (change)="onSale($any($event.target).checked)" />
+      Na popustu
+    </label>
+
+    <label class="filter-check">
+      <input type="checkbox" (change)="onNew($any($event.target).checked)" />
+      Novo
+    </label>
+
+    <select
+      class="bg-tren-surface filter-control"
+      (change)="onSort($any($event.target).value)"
+    >
+      <option value="newest-desc">Najnovije</option>
+      <option value="price-asc">Cena rastuće</option>
+      <option value="price-desc">Cena opadajuće</option>
+      <option value="name-asc">Naziv A-Z</option>
+      <option value="name-desc">Naziv Z-A</option>
+      <option value="sale-desc">Najveći popust</option>
+    </select>
+  </div>
+</section>

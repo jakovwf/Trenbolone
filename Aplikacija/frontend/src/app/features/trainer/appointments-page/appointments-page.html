@@ -1,0 +1,122 @@
+<div class="container-fluid p-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h2 class="mb-1 text-tren-primary">Zakazani treninzi</h2>
+      <p class="mb-0 text-tren-muted">Pregled treninga koje su korisnici zakazali kod vas.</p>
+    </div>
+
+    <button class="btn trainer-btn" type="button" (click)="loadAppointments()" [disabled]="isLoading || !trainerProfile">
+      <i class="bi bi-arrow-clockwise me-2"></i>
+      Osveži
+    </button>
+  </div>
+
+  @if (errorMessage) {
+    <app-alert type="error" [message]="errorMessage"></app-alert>
+  }
+
+  @if (successMessage) {
+    <app-alert type="success" [message]="successMessage"></app-alert>
+  }
+
+  <div class="card trainer-card">
+    <div class="card-header trainer-header d-flex align-items-center justify-content-between">
+      <h5 class="mb-0">Treninzi</h5>
+      @if (isLoading) {
+        <span class="spinner-border spinner-border-sm text-tren-primary" role="status" aria-hidden="true"></span>
+      }
+    </div>
+
+    <div class="card-body p-0">
+      @if (!isLoading && appointments.length === 0) {
+        <div class="empty-state">Nema zakazanih treninga.</div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-dark table-hover align-middle mb-0 trainer-table">
+            <thead>
+              <tr>
+                <th>Korisnik</th>
+                <th>Datum</th>
+                <th>Vreme</th>
+                <th>Status</th>
+                <th class="text-end">Akcije</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (appointment of pagedAppointments; track appointment.id) {
+                <tr>
+                  <td data-label="Korisnik">{{ appointment.userFullName }}</td>
+                  <td data-label="Datum">{{ appointment.startTime | date:'dd.MM.yyyy' }}</td>
+                  <td data-label="Vreme">{{ appointment.startTime | date:'HH:mm' }} - {{ appointment.endTime | date:'HH:mm' }}</td>
+                  <td data-label="Status">
+                    <span class="training-status" [ngClass]="statusClass(appointment.status)">
+                      {{ statusLabel(appointment.status) }}
+                    </span>
+                  </td>
+                  <td data-label="Akcije">
+                    <div class="d-flex flex-wrap justify-content-end gap-2">
+                      <button
+                        class="btn table-btn"
+                        type="button"
+                        (click)="accept(appointment)"
+                        [disabled]="!canAccept(appointment) || actionId === appointment.id">
+                        Prihvati
+                      </button>
+                      <button
+                        class="btn table-btn"
+                        type="button"
+                        (click)="complete(appointment)"
+                        [disabled]="!canComplete(appointment) || actionId === appointment.id">
+                        Završi
+                      </button>
+                      <button
+                        class="btn table-btn danger"
+                        type="button"
+                        (click)="cancel(appointment)"
+                        [disabled]="!canCancel(appointment) || actionId === appointment.id">
+                        Otkaži
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        @if (appointments.length > pageSize) {
+          <nav class="appointments-pagination" aria-label="Stranice zakazanih treninga">
+            <button
+              class="page-btn"
+              type="button"
+              (click)="setPage(currentPage - 1)"
+              [disabled]="currentPage === 1"
+              aria-label="Prethodna stranica">
+              <i class="bi bi-chevron-left"></i>
+            </button>
+
+            @for (page of pageNumbers; track page) {
+              <button
+                class="page-btn"
+                type="button"
+                [class.active]="currentPage === page"
+                [attr.aria-current]="currentPage === page ? 'page' : null"
+                (click)="setPage(page)">
+                {{ page }}
+              </button>
+            }
+
+            <button
+              class="page-btn"
+              type="button"
+              (click)="setPage(currentPage + 1)"
+              [disabled]="currentPage === totalPages"
+              aria-label="Sledeća stranica">
+              <i class="bi bi-chevron-right"></i>
+            </button>
+          </nav>
+        }
+      }
+    </div>
+  </div>
+</div>

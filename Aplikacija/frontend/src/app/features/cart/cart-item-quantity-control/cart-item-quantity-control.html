@@ -1,0 +1,34 @@
+<div class="quantity-actions">
+  @if(item().type !== 'membership') {
+    <div class="control-container">
+      <button
+        [disabled]="item().quantity === 1"
+        (click)="decrement.emit()"
+        type="button"
+        class="quantity-btn"
+        aria-label="Smanji količinu">
+        -
+      </button>
+
+      <p class="quantity-value m-0">{{ item().quantity }}</p>
+
+      <button
+        [disabled]="item().quantity === 99"
+        (click)="increment.emit()"
+        type="button"
+        class="quantity-btn"
+        aria-label="Povećaj količinu">
+        +
+      </button>
+    </div>
+  }
+
+  <button
+    (click)="remove.emit()"
+    type="button"
+    class="remove-btn d-flex align-items-center gap-2"
+    aria-label="Ukloni stavku">
+    <i class="bi bi-trash"></i>
+    <span>UKLONI</span>
+  </button>
+</div>

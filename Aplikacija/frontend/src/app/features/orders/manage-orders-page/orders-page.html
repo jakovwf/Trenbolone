@@ -1,0 +1,140 @@
+<div class="container-fluid p-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h2 class="mb-1 text-tren-primary">Porudžbine</h2>
+      <p class="mb-0 text-tren-muted">Pregled i promena statusa svih porudžbina.</p>
+    </div>
+
+    <button class="btn admin-btn" type="button" (click)="loadOrders()" [disabled]="isLoading">
+      <i class="bi bi-arrow-clockwise me-2"></i>
+      Osveži
+    </button>
+  </div>
+
+  @if (errorMessage) {
+    <app-alert type="error" [message]="errorMessage"></app-alert>
+  }
+
+  @if (successMessage) {
+    <app-alert type="success" [message]="successMessage"></app-alert>
+  }
+
+  <div class="admin-summary mb-4">
+    <div class="admin-card summary-card">
+      <div class="summary-label">Ukupno porudžbina</div>
+      <div class="summary-value">{{ orders.length }}</div>
+    </div>
+    <div class="admin-card summary-card">
+      <div class="summary-label">Na čekanju</div>
+      <div class="summary-value">{{ pendingCount }}</div>
+    </div>
+    <div class="admin-card summary-card">
+      <div class="summary-label">Potvrđen prihod</div>
+      <div class="summary-value">{{ formatMoney(revenueTotal) }}</div>
+    </div>
+  </div>
+
+  <div class="card admin-card mb-4">
+    <div class="card-header admin-header">
+      <div class="d-flex flex-wrap gap-2">
+        @for (status of statuses; track status) {
+          <button
+            class="btn admin-btn"
+            type="button"
+            [class.active]="selectedStatus === status"
+            (click)="changeFilter(status)">
+            {{ statusLabel(status) }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="card admin-card">
+    <div class="card-header admin-header d-flex align-items-center justify-content-between">
+      <h5 class="mb-0">Lista porudžbina</h5>
+      @if (isLoading) {
+        <div class="spinner-border spinner-border-sm text-tren-primary" role="status">
+          <span class="visually-hidden">Učitavanje...</span>
+        </div>
+      }
+    </div>
+
+    <div class="card-body p-0">
+      @if (!isLoading && filteredOrders.length === 0) {
+        <div class="empty-state">Nema porudžbina za izabrani filter.</div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-dark table-hover align-middle mb-0 admin-table">
+            <thead>
+              <tr>
+                <th>Broj</th>
+                <th>Korisnik</th>
+                <th>Stavke</th>
+                <th>Iznos</th>
+                <th>Datum</th>
+                <th>Status</th>
+                <th class="text-end">Akcija</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (order of pagedOrders; track order.id) {
+                <tr>
+                  <td data-label="Broj">
+                    <div class="fw-semibold">{{ order.orderNumber }}</div>
+                    <div class="small text-tren-muted">#{{ order.id }}</div>
+                  </td>
+                  <td data-label="Korisnik">{{ order.userName || 'Nepoznato' }}</td>
+                  <td data-label="Stavke">
+                    @for (item of order.orderItems; track item.id) {
+                      <div class="small">
+                        {{ item.productName || item.membershipName || 'Stavka' }}
+                        x{{ item.quantity }}
+                      </div>
+                    }
+                  </td>
+                  <td data-label="Iznos">{{ formatMoney(order.totalPrice) }}</td>
+                  <td data-label="Datum">{{ order.createdAt | date:'dd.MM.yyyy HH:mm' }}</td>
+                  <td data-label="Status">
+                    <span class="admin-status" [ngClass]="statusClass(order.orderStatus)">
+                      {{ statusLabel(order.orderStatus) }}
+                    </span>
+                  </td>
+                  <td data-label="Akcija">
+                    <div class="d-flex justify-content-end gap-2">
+                      <select class="form-select admin-input status-select" [(ngModel)]="statusDrafts[order.id]">
+                        @for (status of statuses; track status) {
+                          @if (status !== 'All') {
+                            <option [ngValue]="status">{{ statusLabel(status) }}</option>
+                          }
+                        }
+                      </select>
+                      <button
+                        class="btn admin-btn"
+                        type="button"
+                        (click)="requestUpdateStatus(order)"
+                        [disabled]="actionId === order.id">
+                        Sačuvaj
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (totalPages > 1) {
+          <nav class="orders-pagination" aria-label="Stranice porudžbina">
+            <button class="pagination-btn" type="button" (click)="setPage(page - 1)" [disabled]="page === 1" aria-label="Prethodna stranica">
+              <i class="bi bi-chevron-left"></i>
+            </button>
+            <span>Strana {{ page }} od {{ totalPages }}</span>
+            <button class="pagination-btn" type="button" (click)="setPage(page + 1)" [disabled]="page === totalPages" aria-label="Sledeća stranica">
+              <i class="bi bi-chevron-right"></i>
+            </button>
+          </nav>
+        }
+      }
+    </div>
+  </div>
+</div>

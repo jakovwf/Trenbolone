@@ -1,0 +1,192 @@
+.auth-page {
+  min-height: calc(100vh - 140px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+.auth-card {
+  width: 100%;
+  max-width: 620px;
+  text-align: center;
+}
+.header-auth {
+  color: var(--tren-primary);
+  font-size: clamp(42px, 10vw, 70px);
+  margin-bottom: 20px;
+}
+
+.auth-card-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.auth-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+}
+
+.auth-control {
+  min-width: 0;
+  padding-bottom: 30px;
+  position: relative;
+}
+
+.auth-error {
+  color: var(--tren-danger);
+  font-size: 11px;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.auth-error:not(.auth-submit-error) {
+  bottom: 5px;
+  left: 2.15rem;
+  margin: 0;
+  max-width: calc(100% - 2.15rem);
+  padding: 0;
+  position: absolute;
+}
+
+.auth-error:not(.auth-submit-error)::before {
+  content: '•';
+  margin-right: 5px;
+}
+
+.auth-field input.ng-invalid.ng-touched {
+  border-color: rgba(255, 92, 92, 0.75);
+}
+
+.auth-submit-error {
+  width: 100%;
+  margin: 1rem 0 0;
+  color: var(--tren-danger);
+  background: rgba(220, 53, 69, 0.1);
+  border-left: 3px solid var(--tren-danger);
+  padding: 6px 10px;
+  text-align: left;
+  border-radius: 8px;
+}
+.auth-section-title {
+  width: 100%;
+  margin: 18px 0 10px;
+  color: var(--tren-primary);
+  font-size: 0.8rem;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.auth-field i {
+  color: var(--tren-primary);
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.auth-field {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin: 0;
+}
+
+.auth-field input {
+  width: 100%;
+  background: var(--tren-bg);
+  border: 1px solid var(--tren-border);
+  color: var(--tren-text);
+  border-radius: 4px;
+  padding: 0.65rem 0.75rem;
+  outline: none;
+}
+
+.auth-field input::placeholder {
+  color: var(--tren-muted);
+}
+
+.auth-field input:focus {
+  border-color: var(--tren-primary);
+  box-shadow: 0 0 0 2px rgba(191, 255, 0, 0.18);
+}
+
+.phone-input-shell {
+  display: flex;
+  min-width: 0;
+  width: 100%;
+}
+
+.phone-prefix {
+  align-items: center;
+  background: var(--tren-surface-bg);
+  border: 1px solid var(--tren-border);
+  border-radius: 8px 0 0 8px;
+  color: var(--tren-primary);
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0 0.7rem;
+}
+
+.phone-input-shell input {
+  border-left: 0;
+  border-radius: 0 8px 8px 0;
+  min-width: 0;
+}
+
+.phone-input-shell:focus-within .phone-prefix {
+  border-color: var(--tren-primary);
+}
+
+.phone-input-shell.invalid .phone-prefix,
+.phone-input-shell.invalid input {
+  border-color: rgba(255, 92, 92, 0.75);
+}
+
+.phone-field {
+  grid-column: 1 / -1;
+  width: 50%;
+  margin: 0 auto;
+}
+
+.auth-submit {
+  width: 50%;
+  min-width: 180px;
+}
+
+.auth-loading-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.auth-switch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 1.5rem 0 0;
+}
+
+.auth-switch a {
+  display: inline;
+}
+
+@media (max-width: 576px) {
+  .auth-card {
+    max-width: 420px;
+  }
+
+  .auth-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .phone-field {
+    width: 100%;
+  }
+}

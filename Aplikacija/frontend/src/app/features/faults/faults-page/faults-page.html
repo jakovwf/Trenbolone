@@ -1,0 +1,315 @@
+<div id="faults-page-top" class="container-fluid p-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h2 class="mb-1 text-tren-primary">Kvarovi</h2>
+      <p class="mb-0 text-tren-muted">Pregled i obrada prijavljenih kvarova u teretani.</p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <button
+        class="btn create-btn"
+        type="button"
+        (click)="toggleCreateForm()"
+        [class.active]="showCreateForm">
+        <i class="bi bi-plus-lg me-2"></i>
+        Prijavi kvar
+      </button>
+
+      <button class="btn refresh-btn" type="button" (click)="loadReports()" [disabled]="isLoading">
+        <i class="bi bi-arrow-clockwise me-2"></i>
+        Osveži
+      </button>
+    </div>
+  </div>
+
+  @if (errorMessage) {
+    <app-alert type="error" [message]="errorMessage"></app-alert>
+  }
+
+  @if (successMessage) {
+    <app-alert type="success" [message]="successMessage"></app-alert>
+  }
+
+  <div class="faults-summary mb-4">
+    <div class="faults-card summary-card">
+      <div class="summary-label">Ukupno prijava</div>
+      <div class="summary-value">{{ reports.length }}</div>
+    </div>
+
+    <div class="faults-card summary-card">
+      <div class="summary-label">Na čekanju / u obradi</div>
+      <div class="summary-value">{{ pendingCount }}</div>
+    </div>
+
+    <div class="faults-card summary-card">
+      <div class="summary-label">Rešeno</div>
+      <div class="summary-value">{{ fixedCount }}</div>
+    </div>
+  </div>
+
+  @if (showCreateForm) {
+    <div class="card faults-card mb-4">
+      <div class="card-header faults-header d-flex align-items-center justify-content-between gap-3">
+        <h5 class="mb-0">Nova prijava kvara</h5>
+        <button class="btn close-form-btn" type="button" (click)="toggleCreateForm()" aria-label="Zatvori formu">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <div class="card-body">
+        <form #faultForm="ngForm" (ngSubmit)="createReport(faultForm)" novalidate>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label details-label" for="faultTitle">Naziv kvara</label>
+              <input
+                id="faultTitle"
+                class="form-control faults-input"
+                name="faultTitle"
+                type="text"
+                required
+                minlength="3"
+                [(ngModel)]="reportForm.faultTitle"
+                placeholder="Npr. Pokvarena traka za trčanje">
+              @if (faultForm.submitted && faultForm.controls['faultTitle']?.invalid) {
+                <div class="invalid-hint">Unesi naziv kvara.</div>
+              }
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label details-label" for="faultLocation">Lokacija</label>
+              <input
+                id="faultLocation"
+                class="form-control faults-input"
+                name="location"
+                type="text"
+                required
+                [(ngModel)]="reportForm.location"
+                placeholder="Npr. Kardio zona">
+              @if (faultForm.submitted && faultForm.controls['location']?.invalid) {
+                <div class="invalid-hint">Unesi lokaciju kvara.</div>
+              }
+            </div>
+
+            <div class="col-12">
+              <label class="form-label details-label" for="faultDescription">Opis</label>
+              <textarea
+                id="faultDescription"
+                class="form-control faults-input"
+                name="description"
+                rows="4"
+                required
+                minlength="10"
+                [(ngModel)]="reportForm.description"
+                placeholder="Ukratko opiši šta nije u redu i kada je primećeno.">
+              </textarea>
+              @if (faultForm.submitted && faultForm.controls['description']?.invalid) {
+                <div class="invalid-hint">Unesi opis kvara od najmanje 10 karaktera.</div>
+              }
+            </div>
+
+            <div class="col-12">
+              <label class="form-label details-label" for="faultImage">Slika kvara</label>
+              <input
+                id="faultImage"
+                class="form-control faults-input"
+                name="image"
+                type="file"
+                accept="image/*"
+                (change)="onImageSelected($event)">
+
+              @if (imagePreviewUrl) {
+                <img class="fault-upload-preview" [src]="imagePreviewUrl" [alt]="reportForm.faultTitle || 'Slika kvara'">
+              }
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-4">
+            <button class="btn table-btn" type="button" (click)="toggleCreateForm()" [disabled]="isCreating">
+              Odustani
+            </button>
+            <button class="btn save-btn" type="submit" [disabled]="isCreating">
+              @if (isCreating) {
+                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+              }
+              Sačuvaj kvar
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <div class="card faults-card mb-4">
+    <div class="card-header faults-header">
+      <div class="d-flex flex-wrap gap-2">
+        @for (status of statuses; track status) {
+          <button
+            class="btn filter-btn"
+            type="button"
+            [class.active]="selectedStatus === status"
+            (click)="changeFilter(status)">
+            {{ statusLabel(status) }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="faults-grid">
+    <div class="card faults-card">
+      <div class="card-header faults-header d-flex align-items-center justify-content-between">
+        <h5 class="mb-0">Prijave kvarova</h5>
+        @if (isLoading) {
+          <div class="spinner-border spinner-border-sm text-tren-primary" role="status">
+            <span class="visually-hidden">Učitavanje...</span>
+          </div>
+        }
+      </div>
+
+      <div class="card-body p-0">
+        @if (!isLoading && filteredReports.length === 0) {
+          <div class="empty-state">
+            Nema prijava za izabrani filter.
+          </div>
+        } @else {
+          <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle mb-0 faults-table">
+              <thead>
+                <tr>
+                  <th>Kvar</th>
+                  <th>Lokacija</th>
+                  <th>Prijavio</th>
+                  <th>Datum</th>
+                  <th>Status</th>
+                  <th class="text-end">Akcije</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (report of filteredReports; track report.id) {
+                  <tr [class.selected-row]="selectedReport?.id === report.id">
+                    <td>
+                      <div class="fw-semibold">{{ report.faultTitle }}</div>
+                      <div class="small text-tren-muted">#{{ report.id }}</div>
+                    </td>
+                    <td>{{ report.location }}</td>
+                    <td>{{ report.userName || 'Nepoznato' }}</td>
+                    <td>{{ report.reportedAt | date:'dd.MM.yyyy HH:mm' }}</td>
+                    <td>
+                      <span class="fault-status" [ngClass]="statusClass(report.faultStatus)">
+                        {{ statusLabel(report.faultStatus) }}
+                      </span>
+                    </td>
+                    <td>
+                      <div class="d-flex justify-content-end gap-2">
+                        <button class="btn table-btn" type="button" (click)="selectReport(report)">
+                          <i class="bi bi-eye me-2"></i>
+                          Detalji
+                        </button>
+                        <button
+                          class="btn table-btn danger"
+                          type="button"
+                          (click)="requestDeleteReport(report)"
+                          [disabled]="actionId === report.id">
+                          <i class="bi bi-trash3 me-2"></i>
+                          Obriši
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div id="fault-details-card" class="card faults-card details-card">
+      <div class="card-header faults-header">
+        <h5 class="mb-0">Detalji kvara</h5>
+      </div>
+
+      <div class="card-body">
+        @if (selectedReport) {
+          <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
+            <div>
+              <h4 class="details-title">{{ selectedReport.faultTitle }}</h4>
+              <div class="text-tren-muted">{{ selectedReport.location }}</div>
+            </div>
+
+            <span class="fault-status" [ngClass]="statusClass(selectedReport.faultStatus)">
+              {{ statusLabel(selectedReport.faultStatus) }}
+            </span>
+          </div>
+
+          <div class="details-section">
+            <div class="details-label">Opis</div>
+            <p class="mb-0">{{ selectedReport.description }}</p>
+          </div>
+
+          @if (selectedReport.imageUrl) {
+            <div class="details-section">
+              <div class="details-label">Slika</div>
+              <img class="fault-image" [src]="selectedReport.imageUrl" [alt]="selectedReport.faultTitle">
+            </div>
+          }
+
+          <div class="details-section details-grid">
+            <div>
+              <div class="details-label">Prijavio</div>
+              <div>{{ selectedReport.userName || 'Nepoznato' }}</div>
+            </div>
+            <div>
+              <div class="details-label">Datum prijave</div>
+              <div>{{ selectedReport.reportedAt | date:'dd.MM.yyyy HH:mm' }}</div>
+            </div>
+            <div>
+              <div class="details-label">Datum rešavanja</div>
+              <div>{{ selectedReport.fixedAt ? (selectedReport.fixedAt | date:'dd.MM.yyyy HH:mm') : '-' }}</div>
+            </div>
+          </div>
+
+          <div class="details-section" id="fault-edit-section">
+            <label class="form-label details-label" for="faultStatus">Status</label>
+            <select
+              id="faultStatus"
+              class="form-select faults-input"
+              [(ngModel)]="statusDrafts[selectedReport.id]">
+              @for (status of statuses; track status) {
+                @if (status !== 'All') {
+                  <option [ngValue]="status">{{ statusLabel(status) }}</option>
+                }
+              }
+            </select>
+          </div>
+
+          <div class="details-section">
+            <label class="form-label details-label" for="workerNote">Napomena radnika</label>
+            <textarea
+              id="workerNote"
+              class="form-control faults-input"
+              rows="4"
+              [(ngModel)]="noteDrafts[selectedReport.id]"
+              placeholder="Dodaj napomenu o proveri ili rešavanju kvara">
+            </textarea>
+          </div>
+
+          <button
+            class="btn save-btn w-100 mt-sm-2"
+            type="button"
+            (click)="requestUpdateStatus(selectedReport)"
+            [disabled]="actionId === selectedReport.id">
+            @if (actionId === selectedReport.id) {
+              <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            }
+            Sačuvaj status
+          </button>
+        } @else {
+          <div class="empty-state">
+            Izaberi prijavu iz tabele da vidiš detalje.
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>

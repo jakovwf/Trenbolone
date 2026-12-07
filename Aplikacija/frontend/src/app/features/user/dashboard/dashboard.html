@@ -1,0 +1,242 @@
+﻿<div class="profile-container">
+  <div class="profile-card">
+    @if (user()?.profile_img_url) {
+      <img class="profile-banner" [src]="user()!.profile_img_url!" alt="Profilna slika">
+    } @else {
+      <div class="profile-banner-placeholder"></div>
+    }
+
+    <div class="profile-body">
+      <h2 class="profile-name">{{ user()?.first_name }} {{ user()?.last_name }}</h2>
+      <p class="profile-username">@{{ user()?.username }}</p>
+      <span class="profile-badge">{{ user()?.type }}</span>
+
+      <hr class="profile-divider">
+
+      <div class="live-gym-card">
+        <div>
+          <span class="live-gym-label">Trenutno u teretani</span>
+          @if (isCurrentUsersLoading) {
+            <div class="live-gym-loading">
+              <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+              Učitavanje...
+            </div>
+          } @else if (currentUsersError) {
+            <div class="live-gym-error">{{ currentUsersError }}</div>
+          } @else {
+            <strong class="live-gym-value">{{ currentUsersInGym ?? 0 }}</strong>
+            <span class="live-gym-percent">{{ getGymOccupancyPercent() }}% popunjeno</span>
+          }
+        </div>
+        <i class="bi bi-activity live-gym-icon"></i>
+      </div>
+
+      <hr class="profile-divider">
+
+      <div class="profile-info-grid">
+        <div class="info-item">
+          <div class="info-label">Email</div>
+          <div class="info-value">{{ user()?.email }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Telefon</div>
+          <div class="info-value">{{ user()?.phonenumber }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Adresa</div>
+          <div class="info-value">{{ user()?.adresa }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Član od</div>
+          <div class="info-value">{{ user()?.created_at | date:'dd.MM.yyyy' }}</div>
+        </div>
+      </div>
+
+      @if (isRegularUser()) {
+        @if (user()?.userMembership) {
+          <hr class="profile-divider">
+        }
+
+        @if (user()?.userMembership) {
+          <div class="qr-section">
+            <button
+              class="qr-show-btn"
+              type="button"
+              (click)="showQrCode()"
+              [disabled]="isRegeneratingQrCode">
+              @if (isRegeneratingQrCode) {
+                <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                Priprema QR koda...
+              } @else {
+                <i class="bi bi-qr-code"></i>
+                Prikaži QR kod
+              }
+            </button>
+
+            @if (qrCodeError) {
+              <div class="qr-alert error">{{ qrCodeError }}</div>
+            }
+          </div>
+        }
+
+        @if (showQr && user()?.userMembership) {
+          <div
+            class="qr-fullscreen"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="qrDialogTitle"
+            (click)="closeQrCode()">
+            <div class="qr-fullscreen-inner" (click)="$event.stopPropagation()">
+              <button class="qr-close-btn" type="button" aria-label="Zatvori QR kod" (click)="closeQrCode()">
+                <i class="bi bi-x-lg" aria-hidden="true"></i>
+              </button>
+              <div class="qr-fullscreen-heading">
+                <span id="qrDialogTitle" class="qr-fullscreen-label">QR kod za ulaz</span>
+                <span class="qr-fullscreen-subtitle">Prisloni ekran skeneru na ulazu</span>
+              </div>
+              @if (user()?.qr_code_token) {
+                <div class="qr-fullscreen-code">
+                  <qrcode
+                    [qrdata]="user()!.qr_code_token!"
+                    [width]="420"
+                    [margin]="2"
+                    [colorDark]="'#000000'"
+                    [colorLight]="'#ffffff'"
+                    [errorCorrectionLevel]="'M'">
+                  </qrcode>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        <hr class="profile-divider">
+
+        @if (user()?.userMembership) {
+          <div class="membership-card active">
+            <div class="membership-header">
+              <span class="membership-title">Aktivna članarina</span>
+            </div>
+            <div class="profile-info-grid">
+              <div class="info-item">
+                <div class="info-label">Početak</div>
+                <div class="info-value">{{ user()!.userMembership!.start_date | date:'dd.MM.yyyy' }}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Ističe</div>
+                <div class="info-value">{{ user()!.userMembership!.end_date | date:'dd.MM.yyyy' }}</div>
+              </div>
+            </div>
+          </div>
+        } @else {
+          <div class="inactive-membership-actions">
+            <div class="membership-card inactive">
+              <span class="membership-icon">×</span>
+              <span class="membership-title">Nemate aktivnu članarinu</span>
+            </div>
+            <a class="join-membership-btn" routerLink="/shop/memberships">
+              Pridruži se
+            </a>
+          </div>
+        }
+      }
+
+      @if (user()?.type === 'Korisnik') {
+        <hr class="profile-divider">
+
+        <div class="trainer-request-card">
+          <div class="trainer-request-heading">
+            <div>
+              <span>Postani trener</span>
+              <p>Popuni trenerski profil koji admin pregleda pre odobrenja.</p>
+            </div>
+            @if (trainerRequest(); as request) {
+              <strong [class.pending]="request.status === 'Pending'" [class.approved]="request.status === 'Approved'" [class.rejected]="request.status === 'Rejected'">
+                @if (request.status === 'Pending') {
+                  Na čekanju
+                } @else if (request.status === 'Approved') {
+                  Odobreno
+                } @else {
+                  Odbijeno
+                }
+              </strong>
+            }
+          </div>
+
+          @if (requestError) {
+            <div class="request-alert error">{{ requestError }}</div>
+          }
+
+          @if (requestSuccess) {
+            <div class="request-alert success">{{ requestSuccess }}</div>
+          }
+
+          @if (trainerRequest()?.status === 'Pending') {
+            <p class="request-text">Zahtev je poslat. Admin treba da potvrdi tvoj trenerski nalog.</p>
+          } @else if (trainerRequest()?.status === 'Approved') {
+            <p class="request-text">Zahtev je odobren. Prijavi se ponovo da bi dobio trener panel.</p>
+          } @else if (!showTrainerRequestForm) {
+            <button class="trainer-request-btn" type="button" (click)="showTrainerRequestForm = true">
+              Postani trener
+            </button>
+          } @else {
+            <form class="trainer-request-form" (ngSubmit)="submitTrainerRequest()">
+              <label for="trainerBio">Bio</label>
+              <textarea
+                id="trainerBio"
+                class="request-input"
+                rows="5"
+                name="trainerBio"
+                required
+                minlength="20"
+                placeholder="Predstavi svoje iskustvo, pristup treningu i kome najviše pomažeš"
+                [(ngModel)]="trainerRequestForm.bio">
+              </textarea>
+
+              <label for="trainerSpecializations">Specijalizacije</label>
+              <input
+                id="trainerSpecializations"
+                class="request-input"
+                name="trainerSpecializations"
+                placeholder="Npr. Trening snage, Kondicija, Funkcionalni trening"
+                [(ngModel)]="trainerRequestForm.specializationsText">
+
+              <label for="trainerCertifications">Sertifikati</label>
+              <input
+                id="trainerCertifications"
+                class="request-input"
+                name="trainerCertifications"
+                placeholder="Npr. Personalni trener, Fitness coaching"
+                [(ngModel)]="trainerRequestForm.certificationsText">
+
+              <label for="trainerMessage">Poruka adminu</label>
+              <textarea
+                id="trainerMessage"
+                class="request-input"
+                rows="3"
+                name="trainerMessage"
+                placeholder="Dodatna napomena za admina"
+                [(ngModel)]="trainerRequestForm.message">
+              </textarea>
+
+              <div class="request-actions">
+                <button class="trainer-secondary-btn" type="button" (click)="showTrainerRequestForm = false" [disabled]="isRequestSaving">
+                  Odustani
+                </button>
+                <button class="trainer-request-btn" type="submit" [disabled]="isRequestSaving">
+                  @if (isRequestSaving) {
+                    Slanje...
+                  } @else {
+                    Pošalji zahtev
+                  }
+                </button>
+              </div>
+            </form>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>
+
+

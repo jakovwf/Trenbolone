@@ -1,0 +1,32 @@
+@if (toastService.toasts().length > 0) {
+  <div class="toast-stack" aria-live="polite" aria-atomic="true">
+    @for (toast of toastService.toasts(); track toast.id) {
+      <div
+        class="app-toast"
+        [class.success]="toast.variant === 'success'"
+        [class.error]="toast.variant === 'error'"
+        [class.info]="toast.variant === 'info'"
+      >
+        <div class="toast-icon">
+          <i [class]="toast.iconClass"></i>
+        </div>
+
+        <div class="toast-copy">
+          <strong>{{ toast.title }}</strong>
+          @if (toast.message) {
+            <span>{{ toast.message }}</span>
+          }
+        </div>
+
+        <button
+          class="toast-close"
+          type="button"
+          aria-label="Zatvori obaveštenje"
+          (click)="toastService.dismiss(toast.id)"
+        >
+          <i class="bi bi-x"></i>
+        </button>
+      </div>
+    }
+  </div>
+}

@@ -1,0 +1,74 @@
+<div class="container-fluid p-4">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="scanner-card">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <div>
+            <h5 class="mb-0">QR skener</h5>
+            <small class="text-tren-muted">Skeniranje ulaza i izlaza</small>
+          </div>
+
+          @if (scannerVisible()) {
+            <span class="scanner-status-active">
+              <span class="status-dot"></span> Aktivno
+            </span>
+          }
+        </div>
+
+        <div class="scanner-box mb-3">
+          <div class="scanner-corner tl"></div>
+          <div class="scanner-corner tr"></div>
+          <div class="scanner-corner bl"></div>
+          <div class="scanner-corner br"></div>
+
+          @if (scannerVisible()) {
+            <div class="scan-line"></div>
+            <div id="reader"></div>
+          } @else {
+            <div class="scanner-idle">
+              <i class="ti ti-qrcode"></i>
+              <div>Pritisni dugme za skeniranje</div>
+            </div>
+          }
+        </div>
+
+        @if (errorMessage()) {
+          <app-alert type="error" [message]="errorMessage()"></app-alert>
+        }
+
+        @if (scanResult()) {
+          <div class="scan-notification mb-3" [class]="'notif-' + scanStatus()">
+            @if (scanStatus() === 'success') {
+              <i class="ti ti-circle-check notif-icon"></i>
+              <div class="notif-text">
+                <div>Uspešno ušao</div>
+                <div class="notif-name">{{ scanResult()!.userName }} - Ulazak zabeležen</div>
+              </div>
+            }
+
+            @if (scanStatus() === 'exit') {
+              <i class="ti ti-door-exit notif-icon"></i>
+              <div class="notif-text">
+                <div>Uspešno izašao</div>
+                <div class="notif-name">{{ scanResult()!.userName }} - Izlazak zabeležen</div>
+              </div>
+            }
+
+            @if (scanStatus() === 'denied') {
+              <i class="ti ti-circle-x notif-icon"></i>
+              <div class="notif-text">
+                <div>Pristup odbijen</div>
+                <div class="notif-name">{{ scanResult()!.userName }} - {{ scanResult()!.denialReason }}</div>
+              </div>
+            }
+          </div>
+        }
+
+        <button class="btn-scan w-100" (click)="openScanner()">
+          <i class="ti ti-scan"></i>
+          {{ scannerVisible() ? 'Zatvori skener' : 'Otvori skener' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

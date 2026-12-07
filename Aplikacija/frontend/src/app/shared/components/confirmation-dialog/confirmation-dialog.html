@@ -1,0 +1,27 @@
+@if (confirmation.dialog(); as dialog) {
+  <div class="confirmation-backdrop" role="presentation" (click)="confirmation.cancel()">
+    <section
+      class="confirmation-dialog"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="confirmation-title"
+      aria-describedby="confirmation-message"
+      (click)="$event.stopPropagation()">
+      <div class="confirmation-icon" aria-hidden="true">
+        <i class="bi bi-exclamation-triangle"></i>
+      </div>
+
+      <div>
+        <h2 id="confirmation-title">{{ dialog.title || 'Potvrda akcije' }}</h2>
+        <p id="confirmation-message">{{ dialog.message }}</p>
+      </div>
+
+      <div class="confirmation-actions">
+        <button class="confirmation-cancel" type="button" (click)="confirmation.cancel()">Odustani</button>
+        <button class="confirmation-submit" type="button" (click)="confirmation.confirm()">
+          {{ dialog.confirmText || 'Potvrdi' }}
+        </button>
+      </div>
+    </section>
+  </div>
+}

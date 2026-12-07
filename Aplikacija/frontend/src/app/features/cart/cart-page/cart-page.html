@@ -1,0 +1,60 @@
+<section class="w-100">
+    <div class="container">
+        <div class="cart-items-container">
+            <div class="cart-items-header mb-3">
+                <div class="split-grid align-items-end mb-1 p-1 tren-border-bottom">
+                    <h1> Korpa </h1>
+                    <h6 class="text-tren-primary">Stavke: {{numberOfItems()}} </h6>
+                </div>
+            </div>
+            @if(numberOfItems() === 0){
+                <h5 class="text-tren-muted mt-3"> Korpa je prazna. </h5>
+            }
+            @else{
+                @for(item of getCartItems(); track item.id){
+                    <app-cart-item
+                        [item]="item"
+                        (increment)="increment($event)"
+                        (decrement)="decrement($event)"
+                        (remove)="remove($event)">
+                    </app-cart-item>
+                }
+            }
+            
+            
+        </div>
+        <aside class="order-summary-container m-3 p-3 d-flex flex-column gap-3">
+            <h3 class="summary-title tren-border-bottom p-1">Pregled porudžbine</h3>
+
+            <div class="d-flex flex-column gap-3">
+                <div class="summary-row d-flex align-items-center justify-content-between gap-3">
+                    <span>Međuzbir</span>
+                    <strong>{{ getSubtotal() | rsd }}</strong>
+                </div>
+
+                <div class="summary-row d-flex align-items-center justify-content-between gap-3">
+                    <span>Dostava</span>
+                    <strong>Besplatno</strong>
+                </div>
+
+                <div class="summary-row d-flex align-items-center justify-content-between gap-3">
+                    <span>Procenjeni PDV</span>
+                    <strong>{{ getEstimatedTax() | rsd }}</strong>
+                </div>
+            </div>
+
+            <div class="summary-total d-flex align-items-center justify-content-between gap-3 p-3">
+                <span>Ukupno</span>
+                <strong>{{ getOrderTotal() | rsd }}</strong>
+            </div>
+
+            <app-ui-button variant="primary" [fullWidth]="true" [enabled]="numberOfItems() > 0" (click)="goToDelivery()">
+                Nastavi na dostavu <i class="bi bi-arrow-right ms-2"></i>
+            </app-ui-button>
+
+            <small class="summary-secure text-center">
+                Plaćanje je zaštićeno sigurnom vezom
+            </small>
+        </aside>
+    </div>
+</section>

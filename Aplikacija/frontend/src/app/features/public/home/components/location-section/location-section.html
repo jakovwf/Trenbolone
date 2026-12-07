@@ -1,0 +1,40 @@
+<section class="location-section surface-color">
+  <div class="container">
+    <div class="location-container">
+      <div class="location-info">
+        <h1 class="bigtext">LOKACIJA I RADNO VREME</h1>
+        <small class="fs-6">{{ settings?.description || 'Gde se kuju šampioni.' }}</small>
+
+        <div class="location-item">
+          <i class="bi bi-geo-alt-fill service-icon"></i>
+          <div class="flex-column ms-3">
+            <h5>ADRESA</h5>
+            <small>{{ settings?.address || 'Aleksandra Medvedeva 4' }}, {{ settings?.city || 'Nis 18000' }}</small>
+          </div>
+        </div>
+
+        <div class="location-item">
+          <i class="bi bi-clock service-icon"></i>
+          <div class="flex-column ms-3">
+            <h5>RADNO VREME</h5>
+            <small><b>Svakog dana:</b> {{ settings?.openTime || '06:00' }} - {{ settings?.closeTime || '23:00' }}</small>
+          </div>
+        </div>
+
+        <div class="location-item">
+          <i class="bi bi-telephone-fill service-icon fs-3"></i>
+          <div class="flex-column ms-3">
+            <h5>KONTAKT</h5>
+            <small>{{ settings?.phone || '+381 061 111 1111' }} <br> {{ settings?.email || 'info@trenbolone.rs' }}</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="location-map">
+        @if (safeMapUrl) {
+          <iframe loading="lazy" [src]="safeMapUrl"></iframe>
+        }
+      </div>
+    </div>
+  </div>
+</section>

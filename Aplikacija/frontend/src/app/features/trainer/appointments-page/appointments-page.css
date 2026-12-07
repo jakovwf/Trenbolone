@@ -1,0 +1,204 @@
+.trainer-card {
+  background: var(--tren-surface);
+  border: 1px solid var(--tren-border);
+  border-radius: 12px;
+  color: var(--tren-text);
+  overflow: hidden;
+}
+
+.trainer-header {
+  background: var(--tren-surface);
+  border-bottom: 1px solid var(--tren-border);
+  border-radius: 12px 12px 0 0;
+}
+
+.trainer-btn,
+.table-btn {
+  background: transparent;
+  border: 1px solid var(--tren-border);
+  border-radius: 8px;
+  color: var(--tren-muted);
+}
+
+.trainer-btn:hover,
+.table-btn:hover {
+  border-color: var(--tren-primary);
+  color: var(--tren-primary);
+}
+
+.table-btn.danger:hover {
+  border-color: var(--tren-danger);
+  color: var(--tren-danger);
+}
+
+.trainer-table {
+  --bs-table-bg: var(--tren-surface);
+  --bs-table-hover-bg: var(--tren-light-bg);
+  --bs-table-border-color: var(--tren-border);
+  color: var(--tren-text);
+}
+
+.trainer-table th {
+  color: var(--tren-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.training-status {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  display: inline-flex;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0.35rem 0.55rem;
+  white-space: nowrap;
+}
+
+.status-pending {
+  background: rgba(106, 174, 255, 0.14);
+  border-color: rgba(106, 174, 255, 0.45);
+  color: #8fc2ff;
+}
+
+.status-accepted,
+.status-completed {
+  background: rgba(182, 255, 0, 0.14);
+  border-color: rgba(182, 255, 0, 0.45);
+  color: var(--tren-primary);
+}
+
+.status-cancelled {
+  background: rgba(255, 92, 92, 0.12);
+  border-color: rgba(255, 92, 92, 0.42);
+  color: var(--tren-danger);
+}
+
+.empty-state {
+  color: var(--tren-muted);
+  padding: 2rem;
+  text-align: center;
+}
+
+@media (max-width: 991.98px) {
+  .container-fluid {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+
+  .table-responsive {
+    border-radius: 0;
+    overflow: visible;
+  }
+
+  .trainer-table {
+    background: transparent;
+    border-collapse: separate;
+    border-spacing: 0;
+    display: block;
+  }
+
+  .trainer-table thead {
+    display: none;
+  }
+
+  .trainer-table tbody {
+    display: grid;
+    gap: 0.85rem;
+    padding: 1rem;
+  }
+
+  .trainer-table tr {
+    background: var(--tren-surface);
+    border: 1px solid var(--tren-border);
+    border-radius: 12px;
+    display: block;
+    overflow: hidden;
+  }
+
+  .trainer-table td {
+    align-items: flex-start;
+    background: transparent !important;
+    border-bottom: 1px solid var(--tren-border);
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    padding: 0.85rem 1rem;
+    text-align: right;
+    width: 100%;
+  }
+
+  .trainer-table td:last-child {
+    border-bottom: 0;
+  }
+
+  .trainer-table td::before {
+    color: var(--tren-muted);
+    content: attr(data-label);
+    flex: 0 0 38%;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  .trainer-table td:last-child > .d-flex {
+    justify-content: flex-end !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .trainer-table tbody {
+    padding: 0.75rem;
+  }
+
+  .trainer-table td {
+    display: block;
+    text-align: left;
+  }
+
+  .trainer-table td::before {
+    display: block;
+    margin-bottom: 0.35rem;
+  }
+
+  .trainer-table td:last-child > .d-flex {
+    justify-content: flex-start !important;
+  }
+}
+.appointments-pagination {
+  align-items: center;
+  border-top: 1px solid var(--tren-border);
+  display: flex;
+  gap: 0.35rem;
+  justify-content: flex-end;
+  padding: 0.8rem 1rem;
+}
+
+.page-btn {
+  align-items: center;
+  background: var(--tren-surface-bg);
+  border: 1px solid var(--tren-border);
+  border-radius: 4px;
+  color: var(--tren-muted);
+  display: inline-flex;
+  font-size: 0.85rem;
+  font-weight: 700;
+  height: 32px;
+  justify-content: center;
+  min-width: 32px;
+  padding: 0 0.45rem;
+}
+
+.page-btn:hover:not(:disabled),
+.page-btn.active {
+  border-color: var(--tren-primary);
+  color: var(--tren-primary);
+}
+
+.page-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}

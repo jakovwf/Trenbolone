@@ -1,0 +1,36 @@
+<div class="access-qr">
+  <button class="qr-show-btn" type="button" (click)="showQrCode()" [disabled]="isPreparing">
+    @if (isPreparing) {
+      <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+      Priprema QR koda...
+    } @else {
+      <i class="bi bi-qr-code"></i>
+      Prikaži QR kod
+    }
+  </button>
+
+  @if (errorMessage) {
+    <div class="qr-alert">{{ errorMessage }}</div>
+  }
+</div>
+
+@if (showQr) {
+  <div class="qr-fullscreen" role="dialog" aria-modal="true" aria-labelledby="staffQrDialogTitle" (click)="closeQrCode()">
+    <div class="qr-fullscreen-inner" (click)="$event.stopPropagation()">
+      <button class="qr-close-btn" type="button" aria-label="Zatvori QR kod" (click)="closeQrCode()">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+      <div class="qr-fullscreen-heading">
+        <span id="staffQrDialogTitle" class="qr-fullscreen-label">QR kod za ulaz</span>
+        <span class="qr-fullscreen-subtitle">Prisloni ekran skeneru na ulazu</span>
+      </div>
+      @if (user()?.qr_code_token) {
+        <div class="qr-fullscreen-code">
+          <qrcode [qrdata]="user()!.qr_code_token!" [width]="420" [margin]="2"
+            [colorDark]="'#000000'" [colorLight]="'#ffffff'" [errorCorrectionLevel]="'M'">
+          </qrcode>
+        </div>
+      }
+    </div>
+  </div>
+}

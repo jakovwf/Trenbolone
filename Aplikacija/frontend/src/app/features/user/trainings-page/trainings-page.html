@@ -1,0 +1,121 @@
+<div class="container-fluid p-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h2 class="mb-1 text-tren-primary">Moji treninzi</h2>
+      <p class="mb-0 text-tren-muted">Pregled zakazanih treninga i njihovih statusa.</p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn training-btn primary-action" [routerLink]="['/trainers']">
+        <i class="bi bi-person-lines-fill me-2"></i>
+        Pogledaj trenere
+      </a>
+
+      <button class="btn training-btn" type="button" (click)="loadAppointments()" [disabled]="isLoading">
+        <i class="bi bi-arrow-clockwise me-2"></i>
+        Osveži
+      </button>
+    </div>
+  </div>
+
+  @if (errorMessage) {
+    <app-alert type="error" [message]="errorMessage"></app-alert>
+  }
+
+  @if (successMessage) {
+    <app-alert type="success" [message]="successMessage"></app-alert>
+  }
+
+  <div class="card training-card">
+    <div class="card-header training-header d-flex align-items-center justify-content-between">
+      <h5 class="mb-0">Zakazani treninzi</h5>
+      @if (isLoading) {
+        <span class="spinner-border spinner-border-sm text-tren-primary" role="status" aria-hidden="true"></span>
+      }
+    </div>
+
+    <div class="card-body p-0">
+      @if (isLoading) {
+        <div class="training-skeleton" aria-label="Učitavanje treninga" aria-busy="true">
+          @for (item of [1, 2, 3, 4, 5, 6, 8, 9, 10]; track item) {
+            <div class="training-skeleton-row">
+              <span class="skeleton-block trainer"></span>
+              <span class="skeleton-block date"></span>
+              <span class="skeleton-block time"></span>
+              <span class="skeleton-block status"></span>
+              <span class="skeleton-block action"></span>
+            </div>
+          }
+        </div>
+      } @else if (appointments.length === 0) {
+        <div class="empty-state">Nemate zakazane treninge.</div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-dark table-hover align-middle mb-0 training-table">
+            <thead>
+              <tr>
+                <th>Trener</th>
+                <th>Datum</th>
+                <th>Vreme</th>
+                <th>Status</th>
+                <th class="text-end">Akcije</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (appointment of appointments; track appointment.id) {
+                <tr>
+                  <td>{{ appointment.trainerFullName }}</td>
+                  <td>{{ appointment.startTime | date:'dd.MM.yyyy' }}</td>
+                  <td>{{ appointment.startTime | date:'HH:mm' }} - {{ appointment.endTime | date:'HH:mm' }}</td>
+                  <td>
+                    <span class="training-status" [ngClass]="statusClass(appointment.status)">
+                      {{ statusLabel(appointment.status) }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="d-flex justify-content-end">
+                      <button
+                        class="btn table-btn danger"
+                        type="button"
+                        (click)="cancel(appointment)"
+                        [disabled]="!canCancel(appointment) || actionId === appointment.id">
+                        Otkaži
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        @if (totalPages > 1) {
+          <nav class="user-pagination" aria-label="Stranice treninga">
+            <button class="page-btn" type="button" (click)="setPage(currentPage - 1)" [disabled]="currentPage === 1" aria-label="Prethodna stranica">
+              <i class="bi bi-chevron-left"></i>
+            </button>
+
+            @for (pageNumber of pageNumbers; track $index) {
+              @if (pageNumber === 'ellipsis') {
+                <span class="pagination-ellipsis" aria-hidden="true">…</span>
+              } @else {
+                <button
+                  class="page-btn"
+                  type="button"
+                  [class.active]="currentPage === pageNumber"
+                  [attr.aria-current]="currentPage === pageNumber ? 'page' : null"
+                  (click)="setPage(pageNumber)">
+                  {{ pageNumber }}
+                </button>
+              }
+            }
+
+            <button class="page-btn" type="button" (click)="setPage(currentPage + 1)" [disabled]="currentPage === totalPages" aria-label="Sledeća stranica">
+              <i class="bi bi-chevron-right"></i>
+            </button>
+          </nav>
+        }
+      }
+    </div>
+  </div>
+</div>

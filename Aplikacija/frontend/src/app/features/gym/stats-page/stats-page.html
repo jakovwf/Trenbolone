@@ -1,0 +1,254 @@
+<div class="container-fluid p-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h2 class="mb-1 text-tren-primary">Statistika teretane</h2>
+      <p class="mb-0 text-tren-muted">Pregled poseta i prihoda teretane.</p>
+    </div>
+
+    <div class="stats-actions">
+      <button class="btn refresh-btn" type="button" (click)="downloadCsv()" [disabled]="isLoading">
+        <i class="bi bi-filetype-csv me-2"></i>
+        CSV
+      </button>
+
+      <button class="btn refresh-btn" type="button" (click)="printStats()" [disabled]="isLoading">
+        <i class="bi bi-printer me-2"></i>
+        Print / PDF
+      </button>
+
+      <button class="btn refresh-btn" type="button" (click)="refreshStats()" [disabled]="isLoading">
+        <i class="bi bi-arrow-clockwise me-2"></i>
+        Osveži
+      </button>
+    </div>
+  </div>
+
+  @if (errorMessage) {
+    <app-alert type="error" [message]="errorMessage"></app-alert>
+  }
+
+  <div class="stats-summary mb-4">
+    <div class="stats-card summary-card">
+      <div class="summary-label">Trenutno u teretani</div>
+      <div class="summary-value">{{ currentUsers }}</div>
+    </div>
+
+    <div class="stats-card summary-card">
+      <div class="summary-label">Ukupno poseta</div>
+      <div class="summary-value">{{ totalVisits }}</div>
+    </div>
+
+    <div class="stats-card summary-card">
+      <div class="summary-label">Ukupan prihod</div>
+      <div class="summary-value">{{ formatMoney(totalRevenue) }}</div>
+    </div>
+
+    <div class="stats-card summary-card">
+      <div class="summary-label">Prihod od proizvoda</div>
+      <div class="summary-value">{{ formatMoney(businessOverview.revenueBreakdown.productRevenue) }}</div>
+      <div class="summary-note">{{ formatPercent(businessOverview.revenueBreakdown.productRevenuePercent) }} ukupnog prihoda</div>
+    </div>
+
+    <div class="stats-card summary-card">
+      <div class="summary-label">Prihod od članarina</div>
+      <div class="summary-value">{{ formatMoney(businessOverview.revenueBreakdown.membershipRevenue) }}</div>
+      <div class="summary-note">{{ formatPercent(businessOverview.revenueBreakdown.membershipRevenuePercent) }} ukupnog prihoda</div>
+    </div>
+
+    <div class="stats-card summary-card">
+      <div class="summary-label">Obnovili ovog meseca</div>
+      <div class="summary-value">{{ businessOverview.membershipRenewals.renewedThisMonth }}</div>
+      <div class="summary-note">Aktivirane članarine u tekućem mesecu</div>
+    </div>
+
+    <div class="stats-card summary-card">
+      <div class="summary-label">Nisu produžili ovog meseca</div>
+      <div class="summary-value">{{ businessOverview.membershipRenewals.notRenewedThisMonth }}</div>
+      <div class="summary-note">Istekle bez novijeg zapisa</div>
+    </div>
+  </div>
+
+  <div class="card stats-card mb-4">
+    <div class="card-header stats-header">
+      <div class="d-flex flex-wrap gap-2">
+        <button class="btn period-btn" [class.active]="selectedPeriod === 'day'" (click)="changePeriod('day')">
+          Danas
+        </button>
+
+        <button class="btn period-btn" [class.active]="selectedPeriod === 'week'" (click)="changePeriod('week')">
+          7 dana
+        </button>
+
+        <button class="btn period-btn" [class.active]="selectedPeriod === 'month'" (click)="changePeriod('month')">
+          Mesec
+        </button>
+
+        <button class="btn period-btn" [class.active]="selectedPeriod === 'sixMonths'" (click)="changePeriod('sixMonths')">
+          6 meseci
+        </button>
+
+        <button class="btn period-btn" [class.active]="selectedPeriod === 'year'" (click)="changePeriod('year')">
+          Godina
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="card stats-card">
+      <div class="card-header stats-header">
+        <h5 class="mb-0">Posete</h5>
+      </div>
+
+      <div class="card-body position-relative">
+        @if (isLoading) {
+          <div class="chart-loading-overlay">
+            <div class="spinner-border text-tren-primary" role="status">
+              <span class="visually-hidden">Učitavanje...</span>
+            </div>
+          </div>
+        }
+
+        <div class="chart-container">
+          <canvas
+            baseChart
+            [data]="visitsChartData"
+            [options]="visitsChartOptions"
+            [type]="'line'">
+          </canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="card stats-card">
+      <div class="card-header stats-header">
+        <h5 class="mb-0">Prihodi</h5>
+      </div>
+
+      <div class="card-body position-relative">
+        @if (isLoading) {
+          <div class="chart-loading-overlay">
+            <div class="spinner-border text-tren-primary" role="status">
+              <span class="visually-hidden">Učitavanje...</span>
+            </div>
+          </div>
+        }
+
+        <div class="chart-container">
+          <canvas
+            baseChart
+            [data]="revenueChartData"
+            [options]="revenueChartOptions"
+            [type]="'bar'">
+          </canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="business-grid mt-4">
+    <div class="card stats-card">
+      <div class="card-header stats-header">
+        <h5 class="mb-0">Prihod proizvodi / članarine</h5>
+      </div>
+
+      <div class="card-body">
+        <div class="chart-container small-chart">
+          <canvas
+            baseChart
+            [data]="revenueBreakdownChartData"
+            [options]="doughnutChartOptions"
+            [type]="'doughnut'">
+          </canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="card stats-card">
+      <div class="card-header stats-header">
+        <h5 class="mb-0">Raspodela aktivnih članarina</h5>
+      </div>
+
+      <div class="card-body">
+        @if (businessOverview.membershipDistribution.length === 0) {
+          <div class="empty-state">Nema aktivnih članarina za prikaz.</div>
+        } @else {
+          <div class="chart-container small-chart">
+            <canvas
+              baseChart
+              [data]="membershipDistributionChartData"
+              [options]="doughnutChartOptions"
+              [type]="'doughnut'">
+            </canvas>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="card stats-card">
+      <div class="card-header stats-header">
+        <h5 class="mb-0">Najprodavaniji proizvodi</h5>
+      </div>
+
+      <div class="card-body">
+        @if (businessOverview.topProducts.length === 0) {
+          <div class="empty-state">Nema prodatih proizvoda za izabrani period.</div>
+        } @else {
+          <div class="chart-container small-chart">
+            <canvas
+              baseChart
+              [data]="topProductsChartData"
+              [options]="compactBarChartOptions"
+              [type]="'bar'">
+            </canvas>
+          </div>
+
+          <div class="stats-list">
+            @for (product of businessOverview.topProducts; track product.productId) {
+              <div class="stats-list-row">
+                <span>{{ product.name }}</span>
+                <div class="stats-list-right">
+                  <strong>{{ product.quantitySold }} kom</strong>
+                  <span class="stats-list-revenue">{{ formatMoney(product.revenue) }}</span>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="card stats-card">
+      <div class="card-header stats-header">
+        <h5 class="mb-0">Najpopularnije članarine</h5>
+      </div>
+
+      <div class="card-body">
+        @if (businessOverview.topMemberships.length === 0) {
+          <div class="empty-state">Nema prodatih članarina za izabrani period.</div>
+        } @else {
+          <div class="chart-container small-chart">
+            <canvas
+              baseChart
+              [data]="topMembershipsChartData"
+              [options]="compactBarChartOptions"
+              [type]="'bar'">
+            </canvas>
+          </div>
+
+          <div class="stats-list">
+            @for (membership of businessOverview.topMemberships; track membership.membershipId) {
+              <div class="stats-list-row">
+                <span>{{ membership.name }}</span>
+                <div class="stats-list-right">
+                  <strong>{{ membership.quantitySold }} prodato</strong>
+                  <span class="stats-list-revenue">{{ formatMoney(membership.revenue) }}</span>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,82 @@
+<div class="orders-container">
+  <h2 class="section-title">Moje porudžbine</h2>
+
+  @if (isLoading()) {
+    <div class="loading-state">
+      <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+      Učitavanje porudžbina...
+    </div>
+  } @else if (errorMessage()) {
+    <div class="error-state">{{ errorMessage() }}</div>
+  } @else {
+    @if (orders().length > 0) {
+      <div class="orders-stack">
+        @for (order of orders(); track order.id) {
+          <div class="order-card-fancy">
+            <div class="order-header">
+              <span class="order-num">#{{ order.orderNumber }}</span>
+              <span class="order-status-pill" [attr.data-status]="order.orderStatus">
+                {{ statusLabels[order.orderStatus] || order.orderStatus }}
+              </span>
+            </div>
+            
+            <div class="order-items-list">
+              @for (item of order.orderItems; track item.id) {
+                <div class="mini-item">
+                  <div class="item-info">
+                    <span class="item-name">{{ item.productName || item.membershipName }}</span>
+                    <span class="item-qty">x{{ item.quantity }}</span>
+                  </div>
+                  <span class="item-subtotal">{{ item.totalPrice | number:'1.2-2' }} RSD</span>
+                </div>
+              }
+            </div>
+
+            <div class="order-footer">
+              <div class="order-meta">
+                <span class="order-date">{{ order.createdAt | date:'dd.MM.yyyy HH:mm' }}</span>
+                <span class="payment-method">Plaćanje: {{ paymentLabels[order.paymentMethod ?? ''] || order.paymentMethod }}</span>
+              </div>
+              <div class="total-price-box">
+                <span class="total-label">Ukupno:</span>
+                <span class="total-amount">{{ order.totalPrice | number:'1.2-2' }} RSD</span>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      @if (totalPages() > 1) {
+        <nav class="user-pagination" aria-label="Stranice porudžbina">
+          <button class="page-btn" type="button" (click)="setPage(page() - 1)" [disabled]="page() === 1" aria-label="Prethodna stranica">
+            <i class="bi bi-chevron-left"></i>
+          </button>
+
+          @for (pageNumber of pageNumbers; track $index) {
+            @if (pageNumber === 'ellipsis') {
+              <span class="pagination-ellipsis" aria-hidden="true">…</span>
+            } @else {
+              <button
+                class="page-btn"
+                type="button"
+                [class.active]="page() === pageNumber"
+                [attr.aria-current]="page() === pageNumber ? 'page' : null"
+                (click)="setPage(pageNumber)">
+                {{ pageNumber }}
+              </button>
+            }
+          }
+
+          <button class="page-btn" type="button" (click)="setPage(page() + 1)" [disabled]="page() === totalPages()" aria-label="Sledeća stranica">
+            <i class="bi bi-chevron-right"></i>
+          </button>
+        </nav>
+      }
+    } @else {
+      <div class="empty-orders">
+        <p>Trenutno nemate nijednu napravljenu porudžbinu.</p>
+      </div>
+    }
+  }
+</div>
+

@@ -1,0 +1,58 @@
+<section class="mx-3 mx-sm-5 mt-2 mb-2 px-2 px-sm-4 py-2 py-sm-3 store-cards">
+  @if (isLoading()) {
+    @for (item of skeletonItems; track $index) {
+      <app-product-skeleton-card></app-product-skeleton-card>
+    }
+  } @else {
+    @for (product of filteredProducts(); track product.id) {
+    <app-product-card
+      class="product-card-enter"
+      [style.animation-delay.ms]="$index * 25"
+      [id]="product.id" 
+      [name]="product.name" 
+      [slug]="product.slug" 
+      [price]="product.price" 
+      [stockQuantity]="product.stockQuantity" 
+      [imageUrl]="product.imageUrl" 
+      [isActive]="product.isActive" 
+      [categoryName]="product.categoryName ?? 'Bez kategorije'" 
+      [description]="product.description ?? 'Nema opis.'"
+      [sale]="product.sale"
+      [isNew]="product.isNew"
+    ></app-product-card>
+    }
+  }
+</section>
+<div class="container d-flex align-items-center flex-column mb-3">
+  <div class="page-selector">
+    @if(filteredProducts().length === 0){
+      <span>Nema proizvoda za pretragu</span>
+    }
+    @else {
+      <button (click)="setPage(1)" [disabled]="page() == 1" [class.selected-page-btn]="page() == 1">1</button>
+      
+      @if(totalPages() != 1){
+        @if(page() - 1 > 2){
+          <span>...</span>
+        }
+        @if(page() - 1 > 1){
+          <button (click)="setPage(page()-1)">{{page()-1}}</button>
+        }
+        @if(page() != totalPages() && page() != 1){
+            <button 
+            (click)="setPage(page()-1)" 
+            [disabled]="true" class="selected-page-btn">
+            {{page()}}
+            </button>
+        }
+        @if(page() + 1 < totalPages()){
+          <button (click)="setPage(page()+1)">{{page()+1}}</button>
+        }
+        @if(page() + 1 < totalPages()-1){
+          <span>...</span>
+        }
+        <button (click)="setPage(this.totalPages())" [disabled]="page() == totalPages()" [class.selected-page-btn]="page() == totalPages()">{{totalPages()}}</button>
+      }
+    }
+  </div>
+</div>

@@ -1,0 +1,206 @@
+<section class="trainer-profile-page">
+  <div class="container py-5">
+    <a class="back-link" routerLink="/trainers">
+      <i class="bi bi-arrow-left me-2"></i>
+      Svi treneri
+    </a>
+
+    @if (errorMessage) {
+      <app-alert class="mt-3" type="error" [message]="errorMessage"></app-alert>
+    }
+
+    @if (isLoading) {
+      <div class="profile-grid profile-skeleton-grid mt-4" aria-label="Učitavanje profila trenera">
+        <article class="profile-card profile-skeleton-card">
+          <div class="skeleton-box skeleton-image"></div>
+
+          <div class="profile-body">
+            <div class="skeleton-header">
+              <div class="skeleton-box skeleton-title"></div>
+              <div class="skeleton-box skeleton-status"></div>
+            </div>
+
+            <div class="skeleton-copy">
+              <div class="skeleton-box skeleton-line"></div>
+              <div class="skeleton-box skeleton-line"></div>
+              <div class="skeleton-box skeleton-line short"></div>
+            </div>
+
+            <div class="profile-section">
+              <div class="skeleton-box skeleton-label"></div>
+              <div class="skeleton-tags">
+                <div class="skeleton-box skeleton-tag"></div>
+                <div class="skeleton-box skeleton-tag wide"></div>
+                <div class="skeleton-box skeleton-tag"></div>
+              </div>
+            </div>
+
+            <div class="profile-section">
+              <div class="skeleton-box skeleton-label"></div>
+              <div class="skeleton-tags">
+                <div class="skeleton-box skeleton-tag wide"></div>
+                <div class="skeleton-box skeleton-tag"></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <aside class="slots-card profile-skeleton-card">
+          <div class="slots-header">
+            <div class="skeleton-box skeleton-slots-title"></div>
+          </div>
+
+          <div class="calendar-legend">
+            <div class="skeleton-box skeleton-legend"></div>
+            <div class="skeleton-box skeleton-legend"></div>
+          </div>
+
+          <div class="calendar-grid">
+            @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+              <div class="skeleton-box skeleton-day"></div>
+            }
+          </div>
+
+          <div class="selected-day">
+            @for (item of [1, 2, 3]; track item) {
+              <div class="skeleton-slot">
+                <div>
+                  <div class="skeleton-box skeleton-slot-time"></div>
+                  <div class="skeleton-box skeleton-slot-text"></div>
+                </div>
+                <div class="skeleton-box skeleton-slot-button"></div>
+              </div>
+            }
+          </div>
+        </aside>
+      </div>
+    } @else if (trainer) {
+      <div class="profile-grid mt-4">
+        <article class="profile-card">
+          <div class="profile-image">
+            @if (trainer.profileImageUrl) {
+              <img [src]="trainer.profileImageUrl" [alt]="trainer.trainerFullName || 'Trener'">
+            } @else {
+              <i class="bi bi-person-badge"></i>
+            }
+          </div>
+
+          <div class="profile-body">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <h1>{{ trainer.trainerFullName || 'Trener' }}</h1>
+              <span class="trainer-status" [class.online]="trainer.isOnline">
+                {{ trainer.isOnline ? 'Online' : 'Offline' }}
+              </span>
+            </div>
+
+            <p class="profile-bio">{{ trainer.bio }}</p>
+
+            @if (trainer.specializations.length > 0) {
+              <div class="profile-section">
+                <div class="section-label">Specijalizacije</div>
+                <div class="tag-list">
+                  @for (item of trainer.specializations; track item) {
+                    <span>{{ item }}</span>
+                  }
+                </div>
+              </div>
+            }
+
+            @if (trainer.certifications.length > 0) {
+              <div class="profile-section">
+                <div class="section-label">Sertifikati</div>
+                <div class="tag-list muted">
+                  @for (item of trainer.certifications; track item) {
+                    <span>{{ item }}</span>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </article>
+
+        <aside class="slots-card">
+          <div class="slots-header">
+            <h2>Kalendar termina</h2>
+          </div>
+          @if (futureSlots.length === 0) {
+            <div class="empty-state">Trener trenutno nema termine.</div>
+          } @else {
+            <div class="calendar-legend">
+              <span><i class="legend-dot available"></i>Slobodno</span>
+              <span><i class="legend-dot busy"></i>Zauzeto</span>
+            </div>
+
+            <div class="calendar-grid">
+              @for (day of calendarDays; track day.key) {
+                <button
+                  class="calendar-day"
+                  type="button"
+                  [class.active]="selectedDateKey === day.key"
+                  [class.busy-only]="day.availableCount === 0"
+                  [class.limit-reached]="day.slots.length > 0 && weeklyLimitReachedFor(day.slots[0])"
+                  (click)="selectDate(day.key)">
+                  <span class="day-name">{{ day.date | date:'EEE' }}</span>
+                  <strong>{{ day.date | date:'dd.MM' }}</strong>
+                  <span class="day-count">{{ day.availableCount }}/{{ day.slots.length }}</span>
+                </button>
+              }
+            </div>
+
+            @if (selectedWeekLimitReached) {
+              <div class="limit-alert" role="alert">
+                U izabranoj nedelji ste dostigli limit od {{ weeklyLimit }} zakazana treninga.
+                Možete izabrati slobodan termin u narednoj nedelji.
+              </div>
+            } @else if (selectedWeekAppointmentCount > 0) {
+              <div class="booking-count-note" role="status">
+                U izabranoj nedelji imate {{ selectedWeekAppointmentCount }}/{{ weeklyLimit }} zakazana treninga.
+              </div>
+            }
+
+            <div class="selected-day">
+              @for (slot of selectedSlots; track slot.id) {
+                <div class="slot-pill" [class.busy]="!slot.isAvailable">
+                  <div>
+                    <strong>{{ slot.startTime | date:'HH:mm' }} - {{ slot.endTime | date:'HH:mm' }}</strong>
+                    <span>{{ slot.isAvailable ? 'Slobodan termin' : appointmentFor(slot) ? 'Tvoj zakazani termin' : 'Zauzet termin' }}</span>
+                  </div>
+
+                  @if (slot.isAvailable) {
+                    @if (weeklyLimitReachedFor(slot)) {
+                      <span class="busy-label">Nedeljni limit</span>
+                    } @else {
+                        <button class="btn book-btn" type="button" (click)="book(slot)" [disabled]="bookingId === slot.id">
+                          @if (bookingId === slot.id) {
+                            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                          }
+                          Zakaži
+                        </button>
+                      }
+                  } @else if (appointmentFor(slot); as appointment) {
+                    @if (canCancelAppointment(appointment)) {
+                      <button
+                        class="btn cancel-booking-btn"
+                        type="button"
+                        (click)="cancelAppointment(appointment)"
+                        [disabled]="cancellingAppointmentId === appointment.id">
+                        @if (cancellingAppointmentId === appointment.id) {
+                          <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                        }
+                        Otkaži
+                      </button>
+                    } @else {
+                      <span class="user-booking-label">Tvoj termin</span>
+                    }
+                  } @else {
+                    <span class="busy-label">Zauzeto</span>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </aside>
+      </div>
+    }
+  </div>
+</section>

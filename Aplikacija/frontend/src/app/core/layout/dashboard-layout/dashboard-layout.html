@@ -1,0 +1,71 @@
+<div class="dashboard-layout min-vh-100 bg-tren">
+  <aside class="dashboard-sidebar bg-tren border-end border-tren d-none d-md-flex flex-column">
+    <div class="p-4 border-bottom border-tren">
+      <a class="brand text-tren-primary fw-bold" routerLink="/">
+          <img src="https://res.cloudinary.com/dkdgy6r9c/image/upload/v1781026554/logo_eij6az.png" height="30px" alt="Trenbolone logo"/>
+          TRENBOLONE
+        </a>
+    </div>
+
+    <nav class="p-3 d-grid gap-2" aria-label="Navigacija kontrolne table">
+      @for (item of visibleNavItems(); track item.route) {
+        <a
+          class="dashboard-link"
+          [routerLink]="item.route"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+        >
+          <i [class]="item.icon"></i>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+
+      <button type="button" class="dashboard-link dashboard-link-button" (click)="clickLogout()">
+        <i class="bi bi-box-arrow-right"></i>
+        <span>Odjava</span>
+      </button>
+    </nav>
+  </aside>
+
+  <section class="dashboard-main">
+    <header class="dashboard-topbar border-bottom border-tren">
+      <a class="dashboard-topbar-logo d-md-none" routerLink="/">
+        <img src="https://res.cloudinary.com/dkdgy6r9c/image/upload/v1781026554/logo_eij6az.png" height="28px"/>
+      </a>
+      <div class="dashboard-page-heading">
+        <p class="dashboard-page-title mb-0 fw-semibold">
+          {{ pageTitle() }}
+        </p>
+      </div>
+    </header>
+
+    <main class="dashboard-content p-4">
+      <router-outlet></router-outlet>
+    </main>
+  </section>
+
+  <nav
+    class="dashboard-bottom-nav d-md-none bg-tren border-top border-tren"
+    [class.dashboard-bottom-nav--scrollable]="isAdmin()"
+    aria-label="Mobilna navigacija kontrolne table"
+  >
+    @for (item of visibleNavItems(); track item.route) {
+      <a
+        class="dashboard-bottom-link"
+        [routerLink]="item.route"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        <i [class]="item.icon"></i>
+        <span>{{ item.label }}</span>
+      </a>
+    }
+
+    <button type="button" class="dashboard-bottom-link dashboard-bottom-link-button" (click)="clickLogout()">
+      <i class="bi bi-box-arrow-right"></i>
+      <span>Odjava</span>
+    </button>
+  </nav>
+</div>
+
+<app-confirmation-dialog />

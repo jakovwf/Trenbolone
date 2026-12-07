@@ -1,0 +1,329 @@
+.availability-grid {
+  align-items: start;
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: minmax(360px, 0.62fr) minmax(0, 1.38fr);
+}
+
+.availability-forms {
+  display: grid;
+  gap: 1rem;
+}
+
+.trainer-card {
+  background: var(--tren-surface);
+  border: 1px solid var(--tren-border);
+  border-radius: 12px;
+  color: var(--tren-text);
+  overflow: hidden;
+}
+
+.trainer-card .card-body {
+  padding: 1rem;
+}
+
+.trainer-card h5 {
+  font-size: 1rem;
+}
+
+.trainer-header {
+  background: var(--tren-surface);
+  border-bottom: 1px solid var(--tren-border);
+  border-radius: 12px 12px 0 0;
+}
+
+.details-label {
+  color: var(--tren-muted);
+  font-size: 0.78rem;
+  margin-bottom: 0.3rem;
+}
+
+.trainer-input {
+  background: var(--tren-surface-bg);
+  border: 1px solid var(--tren-border);
+  border-radius: 8px;
+  color: var(--tren-text);
+}
+
+.trainer-input:focus {
+  background: var(--tren-surface-bg);
+  border-color: var(--tren-primary);
+  box-shadow: 0 0 0 0.2rem rgba(182, 255, 0, 0.15);
+  color: var(--tren-text);
+}
+
+.form-row {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.weekday-picker {
+  display: grid;
+  gap: 0.4rem;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.weekday-btn {
+  background: var(--tren-surface-bg);
+  border: 1px solid var(--tren-border);
+  border-radius: 8px;
+  color: var(--tren-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  min-height: 34px;
+  padding: 0.25rem;
+  white-space: nowrap;
+}
+
+.weekday-btn:hover,
+.weekday-btn.active {
+  border-color: var(--tren-primary);
+  color: var(--tren-primary);
+}
+
+.weekday-btn.active {
+  background: rgba(182, 255, 0, 0.14);
+}
+
+.material-date-field {
+  --mdc-outlined-text-field-container-color: var(--tren-surface-bg);
+  --mdc-outlined-text-field-focus-outline-color: var(--tren-primary);
+  --mdc-outlined-text-field-hover-outline-color: var(--tren-primary);
+  --mdc-outlined-text-field-input-text-color: var(--tren-text);
+  --mdc-outlined-text-field-label-text-color: var(--tren-muted);
+  --mdc-outlined-text-field-focus-label-text-color: var(--tren-primary);
+  --mdc-outlined-text-field-outline-color: var(--tren-border);
+  --mat-datepicker-toggle-icon-color: var(--tren-muted);
+  --mat-datepicker-toggle-active-state-icon-color: var(--tren-primary);
+  font-family: "Lexend", sans-serif;
+}
+
+.material-date-field input,
+.material-date-field ::ng-deep .mat-mdc-form-field,
+.material-date-field ::ng-deep .mat-mdc-floating-label,
+.material-date-field ::ng-deep .mat-mdc-input-element {
+  color: var(--tren-text) !important;
+  font-family: "Lexend", sans-serif !important;
+}
+
+.selected-date-summary {
+  align-items: center;
+  background: rgba(182, 255, 0, 0.12);
+  border: 1px solid rgba(182, 255, 0, 0.4);
+  border-radius: 8px;
+  color: var(--tren-primary);
+  display: inline-flex;
+  font-size: 0.9rem;
+  font-weight: 700;
+  gap: 0.5rem;
+  margin-top: -0.4rem;
+  padding: 0.55rem 0.75rem;
+}
+
+.trainer-btn,
+.table-btn {
+  background: transparent;
+  border: 1px solid var(--tren-border);
+  border-radius: 8px;
+  color: var(--tren-muted);
+}
+
+.trainer-btn:hover,
+.table-btn:hover {
+  border-color: var(--tren-primary);
+  color: var(--tren-primary);
+}
+
+.table-btn.danger:hover {
+  border-color: var(--tren-danger);
+  color: var(--tren-danger);
+}
+
+.save-btn {
+  background: var(--tren-primary);
+  border-radius: 8px;
+  border-color: var(--tren-primary);
+  color: #000;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.65rem 0.85rem;
+}
+
+.save-btn:hover {
+  background: var(--tren-hover);
+  border-color: var(--tren-hover);
+  color: #000;
+}
+
+.trainer-table {
+  --bs-table-bg: var(--tren-surface);
+  --bs-table-hover-bg: var(--tren-light-bg);
+  --bs-table-border-color: var(--tren-border);
+  color: var(--tren-text);
+}
+
+.trainer-table th {
+  color: var(--tren-muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.trainer-table td {
+  font-size: 0.92rem;
+}
+
+.availability-status {
+  background: rgba(182, 255, 0, 0.14);
+  border: 1px solid rgba(182, 255, 0, 0.45);
+  border-radius: 8px;
+  color: var(--tren-primary);
+  display: inline-flex;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0.35rem 0.55rem;
+  white-space: nowrap;
+}
+
+.availability-status.unavailable {
+  background: rgba(117, 121, 103, 0.18);
+  border-color: rgba(117, 121, 103, 0.45);
+  color: var(--tren-muted);
+}
+
+.empty-state {
+  color: var(--tren-muted);
+  padding: 2rem;
+  text-align: center;
+}
+
+.availability-pagination {
+  align-items: center;
+  border-top: 1px solid var(--tren-border);
+  display: flex;
+  gap: 0.35rem;
+  justify-content: flex-end;
+  padding: 0.8rem 1rem;
+}
+
+.page-btn {
+  align-items: center;
+  background: var(--tren-surface-bg);
+  border: 1px solid var(--tren-border);
+  border-radius: 4px;
+  color: var(--tren-muted);
+  display: inline-flex;
+  font-size: 0.85rem;
+  font-weight: 700;
+  height: 32px;
+  justify-content: center;
+  min-width: 32px;
+  padding: 0 0.45rem;
+}
+
+.page-btn:hover,
+.page-btn.active {
+  border-color: var(--tren-primary);
+  color: var(--tren-primary);
+}
+
+
+
+@media (max-width: 992px) {
+  .container-fluid {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+
+  .availability-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .table-responsive {
+    border-radius: 0;
+    overflow: visible;
+  }
+
+  .trainer-table {
+    background: transparent;
+    border-collapse: separate;
+    border-spacing: 0;
+    display: block;
+  }
+
+  .trainer-table thead {
+    display: none;
+  }
+
+  .trainer-table tbody {
+    display: grid;
+    gap: 0.85rem;
+    padding: 1rem;
+  }
+
+  .trainer-table tr {
+    background: var(--tren-surface);
+    border: 1px solid var(--tren-border);
+    border-radius: 12px;
+    display: block;
+    overflow: hidden;
+  }
+
+  .trainer-table td {
+    align-items: flex-start;
+    background: transparent !important;
+    border-bottom: 1px solid var(--tren-border);
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    padding: 0.85rem 1rem;
+    text-align: right;
+    width: 100%;
+  }
+
+  .trainer-table td:last-child {
+    border-bottom: 0;
+  }
+
+  .trainer-table td::before {
+    color: var(--tren-muted);
+    content: attr(data-label);
+    flex: 0 0 38%;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  .trainer-table td:last-child > .d-flex {
+    justify-content: flex-end !important;
+  }
+}
+
+@media (max-width: 576px) {
+  .form-row,
+  .weekday-picker {
+    grid-template-columns: 1fr;
+  }
+
+  .trainer-table tbody {
+    padding: 0.75rem;
+  }
+
+  .trainer-table td {
+    display: block;
+    text-align: left;
+  }
+
+  .trainer-table td::before {
+    display: block;
+    margin-bottom: 0.35rem;
+  }
+
+  .trainer-table td:last-child > .d-flex {
+    justify-content: flex-start !important;
+  }
+}

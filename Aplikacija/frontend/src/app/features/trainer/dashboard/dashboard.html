@@ -1,0 +1,123 @@
+<div class="container-fluid p-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h2 class="mb-1 text-tren-primary">Kontrolna tabla trenera</h2>
+      <p class="mb-0 text-tren-muted">Pregled profila, statusa i narednih zakazanih treninga.</p>
+    </div>
+
+    <button class="btn trainer-btn" type="button" (click)="loadDashboard()" [disabled]="isLoading">
+      <i class="bi bi-arrow-clockwise me-2"></i>
+      Osveži
+    </button>
+  </div>
+
+  @if (errorMessage) {
+    <app-alert type="error" [message]="errorMessage"></app-alert>
+  }
+
+  @if (isLoading) {
+    <div class="dashboard-loading">
+      <span class="spinner-border text-tren-primary" role="status" aria-hidden="true"></span>
+    </div>
+  } @else if (trainerProfile) {
+    <div class="trainer-summary mb-4">
+      <div class="trainer-card summary-card">
+        <div class="summary-label">Zakazano</div>
+        <div class="summary-value">{{ scheduledCount }}</div>
+      </div>
+      <div class="trainer-card summary-card">
+        <div class="summary-label">Prihvaćeno</div>
+        <div class="summary-value">{{ acceptedCount }}</div>
+      </div>
+      <div class="trainer-card summary-card">
+        <div class="summary-label">Završeno</div>
+        <div class="summary-value">{{ completedCount }}</div>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+      <section class="trainer-card profile-card">
+        <div class="profile-cover">
+          @if (profileImageUrl) {
+            <img [src]="profileImageUrl" [alt]="trainerProfile.trainerFullName || 'Trener'">
+          } @else {
+            <i class="bi bi-person-badge"></i>
+          }
+        </div>
+
+        <div class="profile-body">
+          <div class="profile-title-row">
+            <div>
+              <h3>{{ trainerProfile.trainerFullName }}</h3>
+              <span class="trainer-status" [class.online]="trainerProfile.isOnline">
+                {{ trainerProfile.isOnline ? 'Online' : 'Offline' }}
+              </span>
+            </div>
+
+            <a
+              class="btn trainer-save-btn profile-edit-link"
+              routerLink="/trainer/account"
+              [queryParams]="{ editTrainer: true }"
+              fragment="trenerski-profil">
+              <i class="bi bi-pencil-square"></i>
+              <span>Izmeni</span>
+            </a>
+          </div>
+
+          <p>{{ trainerProfile.bio }}</p>
+
+          <div class="tag-section">
+            <div class="section-label">Specijalizacije</div>
+            <div class="tag-list">
+              @for (item of trainerProfile.specializations; track item) {
+                <span>{{ item }}</span>
+              } @empty {
+                <em>Nema specijalizacija.</em>
+              }
+            </div>
+          </div>
+
+          <div class="tag-section">
+            <div class="section-label">Sertifikati</div>
+            <div class="tag-list muted">
+              @for (item of trainerProfile.certifications; track item) {
+                <span>{{ item }}</span>
+              } @empty {
+                <em>Nema sertifikata.</em>
+              }
+            </div>
+          </div>
+
+          <app-access-qr></app-access-qr>
+        </div>
+      </section>
+
+      <section class="trainer-card">
+        <div class="card-header trainer-header d-flex align-items-center justify-content-between">
+          <h5 class="mb-0">Naredni treninzi</h5>
+          <a class="trainer-link" routerLink="/trainer/appointments">Svi treninzi</a>
+        </div>
+
+        @if (upcomingAppointments.length === 0) {
+          <div class="empty-state">Nema narednih treninga.</div>
+        } @else {
+          <div class="appointment-list">
+            @for (appointment of upcomingAppointments; track appointment.id) {
+              <div class="appointment-item">
+                <div>
+                  <div class="fw-semibold">{{ appointment.userFullName }}</div>
+                  <div class="text-tren-muted small">
+                    {{ appointment.startTime | date:'dd.MM.yyyy' }}
+                    {{ appointment.startTime | date:'HH:mm' }} - {{ appointment.endTime | date:'HH:mm' }}
+                  </div>
+                </div>
+                <span class="appointment-status">{{ appointment.status }}</span>
+              </div>
+            }
+          </div>
+        }
+      </section>
+    </div>
+  }
+</div>
+

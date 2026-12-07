@@ -1,0 +1,289 @@
+<div class="profile-page">
+  <div class="profile-heading">
+    <div>
+      <h1>Moj profil</h1>
+      <p>Pregled i izmena ličnih podataka.</p>
+    </div>
+  </div>
+
+  @if (errorMessage) {
+    <app-alert type="error" [message]="errorMessage"></app-alert>
+  }
+
+  @if (successMessage) {
+    <app-alert type="success" [message]="successMessage"></app-alert>
+  }
+
+  @if (user(); as currentUser) {
+    <div class="profile-layout">
+      <div class="profile-main">
+        @if (isEditing) {
+          <section class="profile-edit-panel">
+            <div class="panel-heading">
+              <h2>Izmena profila</h2>
+            </div>
+
+            <app-profile-photo-editor
+              [imageUrl]="currentUser.profile_img_url"
+              [isUploading]="isSaving"
+              (imageSelected)="selectProfileImage($event)">
+            </app-profile-photo-editor>
+
+            <app-profile-edit-form
+              [user]="currentUser"
+              [isSaving]="isSaving"
+              (save)="saveProfile($event)"
+              (cancel)="cancelEdit()">
+            </app-profile-edit-form>
+          </section>
+        } @else {
+          <app-profile-view
+            [user]="currentUser"
+            (edit)="startEdit()">
+          </app-profile-view>
+        }
+
+        @if (currentUser.type === 'Trener') {
+          <section class="trainer-profile-panel" id="trenerski-profil">
+            <div class="panel-heading trainer-panel-heading">
+              <div>
+                <h2>Trenerski profil</h2>
+                <p>Podaci koji se prikazuju korisnicima na profilu trenera.</p>
+              </div>
+
+              @if (!isEditingTrainerProfile && trainerProfile) {
+                <button class="btn profile-outline-btn" type="button" (click)="startTrainerProfileEdit()">
+                  <i class="bi bi-pencil-square me-2"></i>
+                  Izmeni
+                </button>
+              }
+            </div>
+
+            @if (isLoadingTrainerProfile) {
+              <div class="profile-loading">
+                <span class="spinner-border spinner-border-sm text-tren-primary" role="status" aria-hidden="true"></span>
+                Učitavanje trenerskog profila...
+              </div>
+            } @else if (trainerProfile) {
+              @if (isEditingTrainerProfile) {
+                <form class="trainer-profile-form" (ngSubmit)="saveTrainerProfile()">
+                  <label class="form-label" for="trainerBio">Bio</label>
+                  <textarea
+                    id="trainerBio"
+                    class="form-control profile-input"
+                    name="trainerBio"
+                    rows="5"
+                    required
+                    minlength="20"
+                    [(ngModel)]="trainerForm.bio">
+                  </textarea>
+
+                  <label class="form-label" for="trainerSpecializations">Specijalizacije</label>
+                  <input
+                    id="trainerSpecializations"
+                    class="form-control profile-input"
+                    name="trainerSpecializations"
+                    placeholder="Npr. Trening snage, Kondicija, Korektivni trening"
+                    [(ngModel)]="trainerForm.specializationsText">
+
+                  <label class="form-label" for="trainerCertifications">Sertifikati</label>
+                  <input
+                    id="trainerCertifications"
+                    class="form-control profile-input"
+                    name="trainerCertifications"
+                    placeholder="Npr. Personalni trener, Fitness coaching"
+                    [(ngModel)]="trainerForm.certificationsText">
+
+                  <div class="form-actions">
+                    <button class="btn profile-secondary-btn" type="button" (click)="cancelTrainerProfileEdit()" [disabled]="isSavingTrainerProfile">
+                      Odustani
+                    </button>
+                    <button class="btn profile-save-btn" type="submit" [disabled]="isSavingTrainerProfile">
+                      @if (isSavingTrainerProfile) {
+                        Čuvanje...
+                      } @else {
+                        Sačuvaj trenerski profil
+                      }
+                    </button>
+                  </div>
+                </form>
+              } @else {
+                <div class="trainer-profile-view">
+                  <div class="trainer-bio-block">
+                    <span>Bio</span>
+                    <p>{{ trainerProfile.bio }}</p>
+                  </div>
+
+                  <div class="trainer-tags-grid">
+                    <div>
+                      <span>Specijalizacije</span>
+                      <div class="tag-list">
+                        @for (item of trainerProfile.specializations; track item) {
+                          <span>{{ item }}</span>
+                        } @empty {
+                          <em>Nema unetih specijalizacija.</em>
+                        }
+                      </div>
+                    </div>
+
+                    <div>
+                      <span>Sertifikati</span>
+                      <div class="tag-list muted">
+                        @for (item of trainerProfile.certifications; track item) {
+                          <span>{{ item }}</span>
+                        } @empty {
+                          <em>Nema unetih sertifikata.</em>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              }
+            } @else {
+              <div class="profile-empty">Trenerski profil nije kreiran.</div>
+            }
+          </section>
+        }
+
+        <section class="password-panel">
+          <div class="panel-heading password-panel-heading">
+            <div class="panel-icon" aria-hidden="true">
+              <i class="bi bi-shield-lock"></i>
+            </div>
+            <div>
+              <h2>Promena lozinke</h2>
+              <p>Koristi najmanje 8 karaktera i lozinku koju ne koristiš na drugim mestima.</p>
+            </div>
+          </div>
+
+          <form class="password-form" (ngSubmit)="changePassword()" novalidate>
+            <div class="password-fields">
+              <div class="password-field">
+                <label class="form-label" for="currentPassword">Trenutna lozinka</label>
+                <input
+                  id="currentPassword"
+                  class="form-control profile-input"
+                  type="password"
+                  name="currentPassword"
+                  autocomplete="current-password"
+                  required
+                  maxlength="128"
+                  [attr.aria-invalid]="passwordFieldError('currentPassword') ? true : null"
+                  [(ngModel)]="passwordForm.currentPassword">
+                @if (passwordFieldError('currentPassword'); as message) {
+                  <span class="password-field-error">{{ message }}</span>
+                }
+              </div>
+
+              <div class="password-field">
+                <label class="form-label" for="newPassword">Nova lozinka</label>
+                <input
+                  id="newPassword"
+                  class="form-control profile-input"
+                  type="password"
+                  name="newPassword"
+                  autocomplete="new-password"
+                  required
+                  minlength="8"
+                  maxlength="128"
+                  [attr.aria-invalid]="passwordFieldError('newPassword') ? true : null"
+                  [(ngModel)]="passwordForm.newPassword">
+                @if (passwordFieldError('newPassword'); as message) {
+                  <span class="password-field-error">{{ message }}</span>
+                }
+              </div>
+
+              <div class="password-field">
+                <label class="form-label" for="confirmPassword">Potvrdi novu lozinku</label>
+                <input
+                  id="confirmPassword"
+                  class="form-control profile-input"
+                  type="password"
+                  name="confirmPassword"
+                  autocomplete="new-password"
+                  required
+                  [attr.aria-invalid]="passwordFieldError('confirmPassword') ? true : null"
+                  [(ngModel)]="passwordForm.confirmPassword">
+                @if (passwordFieldError('confirmPassword'); as message) {
+                  <span class="password-field-error">{{ message }}</span>
+                }
+              </div>
+            </div>
+
+            @if (passwordError) {
+              <div class="password-message error" role="alert">
+                <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+                {{ passwordError }}
+              </div>
+            }
+
+            @if (passwordSuccess) {
+              <div class="password-message success" role="status">
+                <i class="bi bi-check-circle" aria-hidden="true"></i>
+                {{ passwordSuccess }}
+              </div>
+            }
+
+            <div class="form-actions">
+              <button class="btn profile-save-btn" type="submit" [disabled]="isChangingPassword">
+                @if (isChangingPassword) {
+                  <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                  Čuvanje...
+                } @else {
+                  Promeni lozinku
+                }
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="danger-zone-panel">
+          <div class="panel-heading danger-zone-heading">
+            <div>
+              <h2>Brisanje naloga</h2>
+              <p>Nalog se deaktivira i više neće biti dostupan za prijavu.</p>
+            </div>
+
+            @if (!isDeleteAccountOpen) {
+              <button class="btn danger-delete-btn" type="button" (click)="openDeleteAccount()">
+                <i class="bi bi-trash me-2"></i>
+                Obriši nalog
+              </button>
+            }
+          </div>
+
+          @if (isDeleteAccountOpen) {
+            <form class="delete-account-form" (ngSubmit)="deleteAccount()">
+              <label class="form-label" for="deleteConfirmation">
+                Unesi <strong>{{ expectedDeleteConfirmation() }}</strong> za potvrdu.
+              </label>
+              <input
+                id="deleteConfirmation"
+                class="form-control profile-input danger-input"
+                name="deleteConfirmation"
+                required
+                autocomplete="off"
+                [(ngModel)]="deleteConfirmation">
+
+              <div class="form-actions">
+                <button class="btn profile-secondary-btn" type="button" (click)="cancelDeleteAccount()" [disabled]="isDeletingAccount">
+                  Odustani
+                </button>
+                <button class="btn danger-delete-btn" type="submit" [disabled]="isDeletingAccount || !canDeleteAccount()">
+                  @if (isDeletingAccount) {
+                    Brisanje...
+                  } @else {
+                    Trajno briši nalog
+                  }
+                </button>
+              </div>
+            </form>
+          }
+        </section>
+      </div>
+    </div>
+  } @else {
+    <div class="profile-empty">Korisnik nije učitan.</div>
+  }
+</div>
+

@@ -1,0 +1,486 @@
+<div id="products-page-top" class="container-fluid p-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h2 class="mb-1 text-tren-primary">Proizvodi</h2>
+      <p class="mb-0 text-tren-muted">Upravljanje proizvodima i kategorijama za prodavnicu.</p>
+    </div>
+
+    <button class="btn admin-btn" type="button" (click)="loadData()" [disabled]="isLoading">
+      @if (isLoading) {
+        <span class="button-loading-content">
+          <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+          Osvežavanje...
+        </span>
+      } @else {
+        <i class="bi bi-arrow-clockwise me-2"></i>
+        Osveži
+      }
+    </button>
+  </div>
+
+  @if (errorMessage) {
+    <app-alert type="error" [message]="errorMessage"></app-alert>
+  }
+
+  @if (successMessage) {
+    <app-alert type="success" [message]="successMessage"></app-alert>
+  }
+
+  <div class="admin-summary mb-4">
+    <div class="admin-card summary-card">
+      <div class="summary-label">Ukupno proizvoda</div>
+      <div class="summary-value">{{ totalProductsCount }}</div>
+    </div>
+    <div class="admin-card summary-card">
+      <div class="summary-label">Aktivni proizvodi</div>
+      <div class="summary-value">{{ activeProductsCount }}</div>
+    </div>
+    <div class="admin-card summary-card">
+      <div class="summary-label">Niska zaliha</div>
+      <div class="summary-value">{{ lowStockCount }}</div>
+    </div>
+  </div>
+
+  <div class="card admin-card mb-4">
+    <div class="card-header admin-header">
+      <div class="d-flex flex-wrap gap-2">
+        <button
+          class="btn admin-btn"
+          type="button"
+          [class.active]="activeTab === 'products'"
+          (click)="activeTab = 'products'"
+        >
+          Proizvodi
+        </button>
+
+        <button
+          class="btn admin-btn"
+          type="button"
+          [class.active]="activeTab === 'categories'"
+          (click)="activeTab = 'categories'"
+        >
+          Kategorije
+        </button>
+      </div>
+    </div>
+  </div>
+
+  @if (activeTab === 'products') {
+    <div class="admin-grid">
+      <div id="products-list-card" class="card admin-card">
+        <div class="card-header admin-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <h5 class="mb-0">Lista proizvoda</h5>
+
+          <div class="d-flex gap-2">
+            <input
+              class="form-control admin-input search-input"
+              type="search"
+              placeholder="Pretraga"
+              [(ngModel)]="searchTerm"
+              (keyup.enter)="searchProducts()"
+            >
+
+            <button class="btn admin-btn" type="button" (click)="searchProducts()" [disabled]="isLoading">
+              @if (isLoading) {
+                <span class="button-loading-content">
+                  <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                  Traži...
+                </span>
+              } @else {
+                Traži
+              }
+            </button>
+          </div>
+        </div>
+
+        <div class="card-body p-0">
+          @if (isLoading) {
+            <div class="empty-state">
+              <span class="button-loading-content justify-content-center">
+                <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                Učitavanje proizvoda...
+              </span>
+            </div>
+          } @else if (products.length === 0) {
+            <div class="empty-state">Nema proizvoda.</div>
+          } @else {
+            <div class="table-responsive">
+              <table class="table table-dark table-hover align-middle mb-0 admin-table products-table">
+                <thead>
+                  <tr>
+                    <th>Proizvod</th>
+                    <th>Kategorija</th>
+                    <th>Cena</th>
+                    <th>Zaliha</th>
+                    <th>Status</th>
+                    <th class="text-end">Akcije</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  @for (product of products; track product.id) {
+                    <tr [class.selected-row]="selectedProduct?.id === product.id">
+                      <td data-label="Proizvod">
+                        <div class="fw-semibold">{{ product.name }}</div>
+                        <div class="small text-tren-muted">{{ product.slug }}</div>
+                      </td>
+
+                      <td data-label="Kategorija">{{ product.categoryName || '-' }}</td>
+                      <td data-label="Cena">{{ formatMoney(product.price) }}</td>
+                      <td data-label="Zaliha">{{ product.stockQuantity }}</td>
+
+                      <td data-label="Status">
+                        <span
+                          class="admin-status"
+                          [class.status-active]="product.isActive"
+                          [class.status-inactive]="!product.isActive"
+                        >
+                          {{ product.isActive ? 'Aktivan' : 'Neaktivan' }}
+                        </span>
+                      </td>
+
+                      <td data-label="Akcije">
+                        <div class="d-flex justify-content-end gap-2">
+                          <button
+                            class="btn table-btn"
+                            type="button"
+                            (click)="selectProduct(product)"
+                            [disabled]="isSavingProduct() || deletingProductId() === product.id || togglingProductId() === product.id"
+                          >
+                            <i class="bi bi-pencil-square me-2"></i>
+                            Izmeni
+                          </button>
+
+                          <button
+                            class="btn table-btn"
+                            type="button"
+                            [class.deactivate]="product.isActive"
+                            (click)="requestToggleProduct(product)"
+                            [disabled]="togglingProductId() !== null || deletingProductId() === product.id"
+                          >
+                            @if (togglingProductId() === product.id) {
+                              <span class="button-loading-content">
+                                <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                                Obrada...
+                              </span>
+                            } @else {
+                              <i class="bi bi-power me-2"></i>
+                              {{ product.isActive ? 'Deaktiviraj' : 'Aktiviraj' }}
+                            }
+                          </button>
+
+                          <button
+                            class="btn table-btn danger"
+                            type="button"
+                            (click)="requestDeleteProduct(product)"
+                            [disabled]="deletingProductId() !== null || togglingProductId() === product.id"
+                          >
+                            @if (deletingProductId() === product.id) {
+                              <span class="button-loading-content">
+                                <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                                Brisanje...
+                              </span>
+                            } @else {
+                              <i class="bi bi-trash3 me-2"></i>
+                              Obriši
+                            }
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            @if (totalPages > 1) {
+              <nav class="page-selector" aria-label="Stranice proizvoda">
+                <button type="button" (click)="setPage(page - 1)" [disabled]="page === 1" aria-label="Prethodna stranica">
+                  <i class="bi bi-chevron-left"></i>
+                </button>
+
+                @for (pageNumber of pageNumbers; track $index) {
+                  @if (pageNumber === 'ellipsis') {
+                    <span aria-hidden="true">…</span>
+                  } @else {
+                    <button
+                      type="button"
+                      [class.selected-page-btn]="pageNumber === page"
+                      [attr.aria-current]="pageNumber === page ? 'page' : null"
+                      (click)="setPage(pageNumber)">
+                      {{ pageNumber }}
+                    </button>
+                  }
+                }
+
+                <button type="button" (click)="setPage(page + 1)" [disabled]="page === totalPages" aria-label="Sledeća stranica">
+                  <i class="bi bi-chevron-right"></i>
+                </button>
+              </nav>
+            }
+          }
+        </div>
+      </div>
+
+      <div id="product-form-card" class="card admin-card details-card">
+        <div class="card-header admin-header d-flex align-items-center justify-content-between">
+          <h5 class="mb-0">{{ selectedProduct ? 'Izmena proizvoda' : 'Novi proizvod' }}</h5>
+
+          <button
+            class="btn table-btn"
+            type="button"
+            (click)="newProduct()"
+            [disabled]="isSavingProduct()"
+          >
+            Novi
+          </button>
+        </div>
+
+        <div class="card-body">
+          <form class="admin-form" (ngSubmit)="saveProduct()">
+            <label class="form-label details-label" for="productName">Naziv</label>
+            <input
+              id="productName"
+              class="form-control admin-input"
+              name="name"
+              required
+              [(ngModel)]="productForm.name"
+              [disabled]="isSavingProduct()"
+            >
+
+            <label class="form-label details-label" for="productSlug">Slug</label>
+            <input
+              id="productSlug"
+              class="form-control admin-input"
+              name="slug"
+              required
+              [(ngModel)]="productForm.slug"
+              [disabled]="isSavingProduct()"
+            >
+
+            <label class="form-label details-label" for="productDescription">Opis</label>
+            <textarea
+              id="productDescription"
+              class="form-control admin-input"
+              rows="3"
+              name="description"
+              required
+              [(ngModel)]="productForm.description"
+              [disabled]="isSavingProduct()"
+            ></textarea>
+
+            <div class="form-row">
+              <div>
+                <label class="form-label details-label" for="productPrice">Cena</label>
+                <input
+                  id="productPrice"
+                  class="form-control admin-input"
+                  type="number"
+                  min="0"
+                  name="price"
+                  required
+                  [(ngModel)]="productForm.price"
+                  [disabled]="isSavingProduct()"
+                >
+              </div>
+
+              <div>
+                <label class="form-label details-label" for="productStock">Zaliha</label>
+                <input
+                  id="productStock"
+                  class="form-control admin-input"
+                  type="number"
+                  min="0"
+                  name="stock"
+                  required
+                  [(ngModel)]="productForm.stockQuantity"
+                  [disabled]="isSavingProduct()"
+                >
+              </div>
+            </div>
+
+            <label class="form-label details-label" for="productCategory">Kategorija</label>
+            <select
+              id="productCategory"
+              class="form-select admin-input"
+              name="category"
+              [(ngModel)]="productForm.productCategoryId"
+              [disabled]="isSavingProduct()"
+            >
+              <option [ngValue]="null">Bez kategorije</option>
+              @for (category of categories; track category.id) {
+                <option [ngValue]="category.id">{{ category.name }}</option>
+              }
+            </select>
+
+            <label class="form-label details-label" for="productImage">Slika proizvoda</label>
+            <input
+              id="productImage"
+              class="form-control admin-input"
+              type="file"
+              accept="image/*"
+              name="image"
+              [required]="!selectedProduct"
+              [disabled]="isSavingProduct()"
+              (change)="onImageSelected($event)"
+            >
+
+            @if (imagePreviewUrl) {
+              <img
+                class="product-preview"
+                [src]="imagePreviewUrl"
+                [alt]="productForm.name || 'Slika proizvoda'"
+              >
+            }
+
+            <div class="form-check form-switch mt-3">
+              <input
+                id="productActive"
+                class="form-check-input"
+                type="checkbox"
+                name="isActive"
+                [(ngModel)]="productForm.isActive"
+                [disabled]="isSavingProduct()"
+              >
+              <label class="form-check-label" for="productActive">Aktivan proizvod</label>
+            </div>
+
+            <div class="form-check form-switch">
+              <input
+                id="productNew"
+                class="form-check-input"
+                type="checkbox"
+                name="isNew"
+                [(ngModel)]="productForm.isNew"
+                [disabled]="isSavingProduct()"
+              >
+              <label class="form-check-label" for="productNew">Označi kao novo</label>
+            </div>
+
+            <button class="btn save-btn w-100 mt-3" type="submit" [disabled]="isSavingProduct()">
+              @if (isSavingProduct()) {
+                <span class="button-loading-content justify-content-center">
+                  <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                  Čuvanje...
+                </span>
+              } @else {
+                {{ selectedProduct ? 'Sačuvaj izmene' : 'Dodaj proizvod' }}
+              }
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="admin-grid">
+      <div class="card admin-card">
+        <div class="card-header admin-header">
+          <h5 class="mb-0">Kategorije</h5>
+        </div>
+
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle mb-0 admin-table categories-table">
+              <thead>
+                <tr>
+                  <th>Naziv</th>
+                  <th>Slug</th>
+                  <th class="text-end">Akcije</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                @for (category of categories; track category.id) {
+                  <tr [class.selected-row]="selectedCategory?.id === category.id">
+                    <td data-label="Naziv">{{ category.name }}</td>
+                    <td data-label="Slug">{{ category.slug }}</td>
+
+                    <td data-label="Akcije">
+                      <div class="d-flex justify-content-end gap-2">
+                        <button
+                          class="btn table-btn"
+                          type="button"
+                          (click)="selectCategory(category)"
+                          [disabled]="isSavingCategory() || deletingCategoryId() === category.id"
+                        >
+                          <i class="bi bi-pencil-square me-2"></i>
+                          Izmeni
+                        </button>
+
+                        <button
+                          class="btn table-btn danger"
+                          type="button"
+                          (click)="requestDeleteCategory(category)"
+                          [disabled]="deletingCategoryId() !== null"
+                        >
+                          @if (deletingCategoryId() === category.id) {
+                            <span class="button-loading-content">
+                              <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                              Brisanje...
+                            </span>
+                          } @else {
+                            <i class="bi bi-trash3 me-2"></i>
+                            Obriši
+                          }
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="category-form-card" class="card admin-card details-card">
+        <div class="card-header admin-header d-flex align-items-center justify-content-between">
+          <h5 class="mb-0">{{ selectedCategory ? 'Izmena kategorije' : 'Nova kategorija' }}</h5>
+
+          <button
+            class="btn table-btn"
+            type="button"
+            (click)="newCategory()"
+            [disabled]="isSavingCategory()"
+          >
+            Nova
+          </button>
+        </div>
+
+        <div class="card-body">
+          <form class="admin-form" (ngSubmit)="saveCategory()">
+            <label class="form-label details-label" for="categoryName">Naziv</label>
+            <input
+              id="categoryName"
+              class="form-control admin-input"
+              name="categoryName"
+              required
+              [(ngModel)]="categoryForm.name"
+              [disabled]="isSavingCategory()"
+            >
+
+            <label class="form-label details-label" for="categorySlug">Slug</label>
+            <input
+              id="categorySlug"
+              class="form-control admin-input"
+              name="categorySlug"
+              required
+              [(ngModel)]="categoryForm.slug"
+              [disabled]="isSavingCategory()"
+            >
+
+            <button class="btn save-btn w-100 mt-3" type="submit" [disabled]="isSavingCategory()">
+              @if (isSavingCategory()) {
+                <span class="button-loading-content justify-content-center">
+                  <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                  Čuvanje...
+                </span>
+              } @else {
+                {{ selectedCategory ? 'Sačuvaj izmene' : 'Dodaj kategoriju' }}
+              }
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  }
+</div>

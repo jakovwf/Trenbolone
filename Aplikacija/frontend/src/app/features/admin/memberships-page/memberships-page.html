@@ -1,0 +1,131 @@
+<div id="memberships-page-top" class="container-fluid p-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h2 class="mb-1 text-tren-primary">Članarine</h2>
+      <p class="mb-0 text-tren-muted">Paketi članarina, cene i trajanje.</p>
+    </div>
+
+    <button class="btn admin-btn" type="button" (click)="loadMemberships()" [disabled]="isLoading">
+      <i class="bi bi-arrow-clockwise me-2"></i>
+      Osveži
+    </button>
+  </div>
+
+  @if (errorMessage) {
+    <app-alert type="error" [message]="errorMessage"></app-alert>
+  }
+
+  @if (successMessage) {
+    <app-alert type="success" [message]="successMessage"></app-alert>
+  }
+
+  <div class="admin-summary mb-4">
+    <div class="admin-card summary-card">
+      <div class="summary-label">Ukupno paketa</div>
+      <div class="summary-value">{{ memberships.length }}</div>
+    </div>
+    <div class="admin-card summary-card">
+      <div class="summary-label">Aktivni paketi</div>
+      <div class="summary-value">{{ activeCount }}</div>
+    </div>
+    <div class="admin-card summary-card">
+      <div class="summary-label">Prosečna cena</div>
+      <div class="summary-value">{{ formatMoney(averagePrice) }}</div>
+    </div>
+  </div>
+
+  <div class="admin-grid">
+    <div class="card admin-card">
+      <div class="card-header admin-header d-flex align-items-center justify-content-between">
+        <h5 class="mb-0">Lista članarina</h5>
+        @if (isLoading) {
+          <div class="spinner-border spinner-border-sm text-tren-primary" role="status">
+            <span class="visually-hidden">Učitavanje...</span>
+          </div>
+        }
+      </div>
+
+      <div class="card-body p-0">
+        @if (!isLoading && memberships.length === 0) {
+          <div class="empty-state">Nema članarina.</div>
+        } @else {
+          <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle mb-0 admin-table">
+              <thead>
+                <tr>
+                  <th>Paket</th>
+                  <th>Trajanje</th>
+                  <th>Cena</th>
+                  <th>Status</th>
+                  <th class="text-end">Akcije</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (membership of memberships; track membership.id) {
+                  <tr [class.selected-row]="selectedMembership?.id === membership.id">
+                    <td data-label="Paket">
+                      <div class="fw-semibold">{{ membership.name }}</div>
+                      <div class="small text-tren-muted">{{ membership.description }}</div>
+                    </td>
+                    <td data-label="Trajanje">{{ membership.durationDays }} dana</td>
+                    <td data-label="Cena">{{ formatMoney(membership.price) }}</td>
+                    <td data-label="Status">
+                      <span class="admin-status" [class.status-active]="membership.isActive" [class.status-inactive]="!membership.isActive">
+                        {{ membership.isActive ? 'Aktivna' : 'Neaktivna' }}
+                      </span>
+                    </td>
+                    <td data-label="Akcije">
+                      <div class="d-flex justify-content-end gap-2">
+                        <button class="btn table-btn" type="button" (click)="selectMembership(membership)"><i class="bi bi-pencil-square me-2"></i>Izmeni</button>
+                        <button class="btn table-btn" type="button" [class.deactivate]="membership.isActive" (click)="requestToggleMembership(membership)" [disabled]="actionId === membership.id">
+                          <i class="bi bi-power me-2"></i>
+                          {{ membership.isActive ? 'Deaktiviraj' : 'Aktiviraj' }}
+                        </button>
+                        <button class="btn table-btn danger" type="button" (click)="requestDeleteMembership(membership)" [disabled]="actionId === membership.id"><i class="bi bi-trash3 me-2"></i>Obriši</button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div id="membership-form-card" class="card admin-card details-card">
+      <div class="card-header admin-header d-flex align-items-center justify-content-between">
+        <h5 class="mb-0">{{ selectedMembership ? 'Izmena članarine' : 'Nova članarina' }}</h5>
+        <button class="btn table-btn" type="button" (click)="newMembership()">Nova</button>
+      </div>
+      <div class="card-body">
+        <form class="admin-form" (ngSubmit)="saveMembership()">
+          <label class="form-label details-label" for="membershipName">Naziv</label>
+          <input id="membershipName" class="form-control admin-input" name="name" required [(ngModel)]="membershipForm.name">
+
+          <div class="form-row">
+            <div>
+              <label class="form-label details-label" for="membershipDuration">Trajanje u danima</label>
+              <input id="membershipDuration" class="form-control admin-input" type="number" min="1" name="durationDays" required [(ngModel)]="membershipForm.durationDays">
+            </div>
+            <div>
+              <label class="form-label details-label" for="membershipPrice">Cena</label>
+              <input id="membershipPrice" class="form-control admin-input" type="number" min="0" name="price" required [(ngModel)]="membershipForm.price">
+            </div>
+          </div>
+
+          <label class="form-label details-label" for="membershipDescription">Opis</label>
+          <textarea id="membershipDescription" class="form-control admin-input" rows="4" name="description" required [(ngModel)]="membershipForm.description"></textarea>
+
+          <div class="form-check form-switch mt-2">
+            <input id="membershipActive" class="form-check-input" type="checkbox" name="isActive" [(ngModel)]="membershipForm.isActive">
+            <label class="form-check-label" for="membershipActive">Aktivna članarina</label>
+          </div>
+
+          <button class="btn save-btn w-100 mt-3" type="submit" [disabled]="actionId !== null">Sačuvaj članarinu</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+

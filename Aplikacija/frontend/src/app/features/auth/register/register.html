@@ -1,0 +1,138 @@
+<section class="auth-page">
+    <h1 class="header-auth"><a class="nav-link" routerLink="/">TRENBOLONE</a></h1> 
+    <app-ui-card class="auth-card" [liftOnHover]="false">
+        <h1>Registracija</h1>
+
+        @if (authMessage()) {
+            <app-alert type="info" [message]="authMessage()"></app-alert>
+        }
+
+        <form class="auth-card-content mt-4" [formGroup]="form" (ngSubmit)="onRegister()">
+            <h2 class="auth-section-title">Nalog</h2>
+
+            <div class="auth-grid">
+                <div class="auth-control">
+                    <p class="auth-field">
+                        <i class="bi bi-person-circle"></i>
+                        <input type="text" class="fs-6 ms-2" placeholder="Korisničko ime" formControlName="username"/>
+                    </p>
+                    @if (showError('username')) {
+                        <p class="auth-error">{{ getErrorMessage('username') }}</p>
+                    }
+                </div>
+
+                <div class="auth-control">
+                    <p class="auth-field">
+                        <i class="bi bi-envelope"></i>
+                        <input type="email" class="fs-6 ms-2" placeholder="Email" formControlName="email"/>
+                    </p>
+                    @if (showError('email')) {
+                        <p class="auth-error">{{ getErrorMessage('email') }}</p>
+                    }
+                </div>
+
+                <div class="auth-control">
+                    <p class="auth-field">
+                        <i class="bi bi-lock"></i>
+                        <input type="password" class="fs-6 ms-2" placeholder="Lozinka" formControlName="password"/>
+                    </p>
+                    @if (showError('password')) {
+                        <p class="auth-error">{{ getErrorMessage('password') }}</p>
+                    }
+                </div>
+
+                <div class="auth-control">
+                    <p class="auth-field">
+                        <i class="bi bi-shield-lock"></i>
+                        <input type="password" class="fs-6 ms-2" placeholder="Potvrdi lozinku" formControlName="confirmPassword"/>
+                    </p>
+                    @if (showError('confirmPassword')) {
+                        <p class="auth-error">{{ getErrorMessage('confirmPassword') }}</p>
+                    }
+                    @if (passwordsDontMatch()) {
+                        <p class="auth-error">Lozinke moraju da se poklapaju.</p>
+                    }
+                </div>
+            </div>
+
+            <h2 class="auth-section-title">Lični podaci</h2>
+
+            <div class="auth-grid">
+                <div class="auth-control">
+                    <p class="auth-field">
+                        <i class="bi bi-person"></i>
+                        <input type="text" class="fs-6 ms-2" placeholder="Ime" formControlName="firstName"/>
+                    </p>
+                    @if (showError('firstName')) {
+                        <p class="auth-error">{{ getErrorMessage('firstName') }}</p>
+                    }
+                </div>
+
+                <div class="auth-control">
+                    <p class="auth-field">
+                        <i class="bi bi-person"></i>
+                        <input type="text" class="fs-6 ms-2" placeholder="Prezime" formControlName="lastName"/>
+                    </p>
+                    @if (showError('lastName')) {
+                        <p class="auth-error">{{ getErrorMessage('lastName') }}</p>
+                    }
+                </div>
+
+                
+
+                <div class="auth-control phone-field">
+                    <p class="auth-field">
+                        <i class="bi bi-telephone"></i>
+                        <span class="phone-input-shell ms-2" [class.invalid]="showError('phoneNumber')">
+                            <span class="phone-prefix">+381</span>
+                            <input
+                                type="tel"
+                                class="fs-6"
+                                placeholder="6X XXX XXX(X)"
+                                inputmode="numeric"
+                                autocomplete="tel-national"
+                                aria-label="Broj telefona sa pozivnim brojem plus 381"
+                                formControlName="phoneNumber"
+                                (input)="onPhoneInput($event)"/>
+                        </span>
+                    </p>
+                    @if (showError('phoneNumber')) {
+                        <p class="auth-error">{{ getErrorMessage('phoneNumber') }}</p>
+                    }
+                </div>
+            </div>
+
+            <p class="auth-switch">Imate nalog? 
+                <a
+                    class="text-tren-primary"
+                    routerLink="/auth/login"
+                    queryParamsHandling="preserve"
+                >
+                    Prijavite se
+                </a>
+            </p> 
+
+            @if (registerError()) {
+                <p class="auth-error auth-submit-error">{{ registerError() }}</p>
+            }
+
+            <app-ui-button
+                variant="primary"
+                type="submit"
+                [fullWidth]="true"
+                [enabled]="!isLoading() && form.valid && !passwordsDontMatch()"
+                class="auth-submit mt-4"
+            >
+                @if (isLoading()) {
+                    <span class="auth-loading-content">
+                        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                        Registracija...
+                    </span>
+                } @else {
+                    Registruj se
+                }
+            </app-ui-button>
+
+        </form>
+    </app-ui-card>
+</section>

@@ -1,0 +1,14 @@
+@if(membership() != undefined){
+
+<div class="p-4 w-100 card-cont">
+    <p class="text-tren-primary fs-3 fw-bold">{{membership()?.name}}</p>
+    <p class="">Članarina važi {{membership()?.durationDays}} dana.</p>
+    <h2 class="current-price text-tren-primary mt-3">
+                {{ membership()?.price | rsd}}
+    </h2>
+
+    <app-ui-button class="mt-5" [variant]="'primary'" [fullWidth]="true" (click)="buyNow()"><i class="bi bi-bag-check"></i> Kupi odmah</app-ui-button>
+    <app-ui-button class="mt-2" [variant]="'outline'" [fullWidth]="true" (click)="addToCart()"><i class="bi bi-cart"></i> Dodaj u korpu</app-ui-button>
+    <ng-content></ng-content>
+</div>
+}

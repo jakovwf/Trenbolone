@@ -1,0 +1,45 @@
+<a [routerLink]="['/shop', slug()]" class="text-decoration-none">
+<div class="p-4 w-100 card-cont">
+    
+        <div class="future-image mb-2">
+            <div class="badges">
+            @if(isNew()){
+                <app-ui-badge variant="success">Novo</app-ui-badge>
+            }
+            @if(sale()){
+                <app-ui-badge variant="danger">-{{sale()}}%</app-ui-badge>
+            }
+            </div>  
+            <img src="{{imageUrl()}}" class="card-image"/>
+          
+        </div>
+    
+    
+    <p class="text-tren-primary">{{categoryName()}}</p>
+    <h3 class="card-title text-clamp-2 text-white">{{name()}}</h3>
+    <div class="price-block mt-auto">
+        @if(stockQuantity() == 0){
+            <h2 class="w-100 current-price text-tren-muted">
+                Nedostupno
+            </h2>
+             
+        }
+        @else{
+        @if(sale() == 0){
+            <small class="text-tren-muted text-decoration-line-through fs-5 mt-2"></small>
+            <h2 class="current-price text-tren-primary">
+                {{ price() | rsd }}
+            </h2>
+        }
+        @else {
+            <small class="old-price text-tren-muted text-decoration-line-through mt-2">{{ price() | rsd }}</small>
+            <h2 class="current-price text-tren-primary">
+            {{ salePrice() | rsd }}
+            </h2>
+        }
+    }
+    </div> 
+    
+    <ng-content></ng-content>
+</div>
+</a>

@@ -1,0 +1,25 @@
+<section class="photo-editor">
+  <div class="photo-preview">
+    @if (currentImage()) {
+      <img [src]="currentImage()!" alt="Profilna slika">
+    } @else {
+      <i class="bi bi-person"></i>
+    }
+  </div>
+
+  <div>
+    <h3>Profilna slika</h3>
+    <p>Izaberi novu sliku profila.</p>
+
+    <label class="photo-button">
+      <i class="bi bi-image"></i>
+      @if (isUploading()) {
+        Čuvanje...
+      } @else {
+        Izmeni
+      }
+      <input type="file" accept="image/*" (change)="onFileSelected($event)" [disabled]="isUploading()">
+    </label>
+  </div>
+</section>
+

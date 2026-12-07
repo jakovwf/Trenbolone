@@ -1,0 +1,60 @@
+<section class="trainers-page">
+  <div class="container py-5">
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+      <div>
+        <h1 class="text-tren-primary mb-2">Treneri</h1>
+        <p class="text-tren-muted mb-0">Izaberi trenera, pogledaj dostupne termine i zakaži trening.</p>
+      </div>
+
+    </div>
+
+    @if (errorMessage) {
+      <app-alert type="error" [message]="errorMessage"></app-alert>
+    }
+
+    <section class="trainer-filters mb-4">
+      <input
+        class="filter-control search-box"
+        type="text"
+        placeholder="Pretraži trenere"
+        [(ngModel)]="searchTerm">
+
+      <select class="filter-control" [(ngModel)]="specializationFilter">
+        <option value="">Sve specijalizacije</option>
+        @for (specialization of specializations; track specialization) {
+          <option [value]="specialization">{{ specialization }}</option>
+        }
+      </select>
+
+      <select class="filter-control" [(ngModel)]="statusFilter">
+        <option value="">Svi statusi</option>
+        <option value="online">Online</option>
+        <option value="offline">Offline</option>
+      </select>
+
+      <select class="filter-control" [(ngModel)]="sortOption">
+        <option value="name-asc">Ime A-Z</option>
+        <option value="name-desc">Ime Z-A</option>
+        <option value="online-desc">Online prvo</option>
+      </select>
+    </section>
+
+    @if (isLoading) {
+      <div class="trainers-grid" aria-label="Učitavanje trenera">
+        @for (item of skeletonItems; track $index) {
+          <app-trainer-skeleton-card></app-trainer-skeleton-card>
+        }
+      </div>
+    } @else if (trainers.length === 0) {
+      <div class="empty-state">Trenutno nema dostupnih trenera.</div>
+    } @else if (filteredTrainers.length === 0) {
+      <div class="empty-state">Nema trenera za izabrane filtere.</div>
+    } @else {
+      <div class="trainers-grid">
+        @for (trainer of filteredTrainers; track trainer.id) {
+          <app-trainer-card [trainer]="trainer"></app-trainer-card>
+        }
+      </div>
+    }
+  </div>
+</section>

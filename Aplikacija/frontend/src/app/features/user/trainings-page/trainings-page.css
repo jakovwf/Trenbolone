@@ -1,0 +1,392 @@
+.training-card {
+  background: var(--tren-surface);
+  border: 1px solid var(--tren-border);
+  border-radius: 8px;
+  color: var(--tren-text);
+  overflow: hidden;
+}
+
+.training-header {
+  background: var(--tren-surface);
+  border-bottom: 1px solid var(--tren-border);
+}
+
+.training-btn,
+.table-btn {
+  background: transparent;
+  border: 1px solid var(--tren-border);
+  color: var(--tren-text);
+}
+
+.training-btn:hover,
+.table-btn:hover {
+  border-color: var(--tren-primary);
+  color: var(--tren-primary);
+}
+
+.table-btn.danger:hover {
+  border-color: var(--tren-danger);
+  color: var(--tren-danger);
+}
+
+.training-btn.primary-action {
+  background: var(--tren-primary);
+  border-color: var(--tren-primary);
+  color: #111;
+  font-weight: 700;
+}
+
+.training-btn.primary-action:hover {
+  background: var(--tren-hover);
+  border-color: var(--tren-hover);
+  color: #111;
+}
+
+.training-table {
+  --bs-table-bg: var(--tren-surface);
+  --bs-table-hover-bg: var(--tren-light-bg);
+  --bs-table-border-color: var(--tren-border);
+  color: var(--tren-text);
+}
+
+.training-table th {
+  color: var(--tren-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.training-table td {
+  color: var(--tren-text);
+  vertical-align: middle;
+}
+
+.training-status {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  display: inline-flex;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0.35rem 0.55rem;
+  white-space: nowrap;
+}
+
+.status-pending {
+  background: rgba(106, 174, 255, 0.14);
+  border-color: rgba(106, 174, 255, 0.45);
+  color: #8fc2ff;
+}
+
+.status-accepted,
+.status-completed {
+  background: rgba(182, 255, 0, 0.14);
+  border-color: rgba(182, 255, 0, 0.45);
+  color: var(--tren-primary);
+}
+
+.status-cancelled {
+  background: rgba(255, 92, 92, 0.12);
+  border-color: rgba(255, 92, 92, 0.42);
+  color: var(--tren-danger);
+}
+
+.empty-state {
+  color: var(--tren-muted);
+  padding: 2rem;
+  text-align: center;
+}
+
+.training-skeleton {
+  display: grid;
+  overflow: hidden;
+}
+
+.training-skeleton-row {
+  align-items: center;
+  border-bottom: 1px solid var(--tren-border);
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1.2fr 0.8fr 1fr 0.7fr 0.55fr;
+  padding: 1rem;
+}
+
+.skeleton-block {
+  animation: training-skeleton-pulse 1.25s ease-in-out infinite;
+  background: linear-gradient(
+    90deg,
+    var(--tren-surface-bg),
+    var(--tren-light-bg),
+    var(--tren-surface-bg)
+  );
+  background-size: 200% 100%;
+  border-radius: 8px;
+  display: block;
+  height: 16px;
+}
+
+.skeleton-block.status,
+.skeleton-block.action {
+  height: 30px;
+}
+
+.lazy-load-trigger {
+  align-items: center;
+  color: var(--tren-muted);
+  display: flex;
+  justify-content: center;
+  min-height: 64px;
+  padding: 1rem;
+}
+
+.lazy-loading-content {
+  align-items: center;
+  color: var(--tren-primary);
+  display: inline-flex;
+  font-size: 0.88rem;
+  gap: 0.6rem;
+}
+
+.lazy-loading-hint {
+  background: transparent;
+  border: 0;
+  color: var(--tren-muted);
+  font-size: 0.78rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lazy-loading-hint:hover {
+  color: var(--tren-primary);
+}
+
+@keyframes training-skeleton-pulse {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .container-fluid.p-4 {
+    padding: 1rem !important;
+  }
+
+  .training-header {
+    padding: 1rem;
+  }
+
+  .training-header h5 {
+    font-size: 1rem;
+  }
+
+  .table-responsive {
+    overflow-x: visible;
+  }
+
+  .training-table {
+    border-collapse: separate;
+    border-spacing: 0 0.85rem;
+    display: block;
+    padding: 0.85rem;
+  }
+
+  .training-table thead {
+    display: none;
+  }
+
+  .training-table tbody {
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .training-table tr {
+    background: var(--tren-surface);
+    border: 1px solid var(--tren-border);
+    border-radius: 12px;
+    display: grid;
+    gap: 0;
+    overflow: hidden;
+    padding: 0.35rem 0;
+  }
+
+  .training-table tr:hover {
+    background: var(--tren-light-bg);
+  }
+
+  .training-table td {
+    align-items: center;
+    border-bottom: 1px solid var(--tren-border);
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    text-align: right;
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  .training-table td:last-child {
+    border-bottom: 0;
+  }
+
+  .training-table td::before {
+    color: var(--tren-muted);
+    content: "";
+    flex: 0 0 auto;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  .training-table td:nth-of-type(1)::before {
+    content: "Trener";
+  }
+
+  .training-table td:nth-of-type(2)::before {
+    content: "Datum";
+  }
+
+  .training-table td:nth-of-type(3)::before {
+    content: "Vreme";
+  }
+
+  .training-table td:nth-of-type(4)::before {
+    content: "Status";
+  }
+
+  .training-table td:nth-of-type(5)::before {
+    content: "Akcije";
+  }
+
+  .training-table td:first-child {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.35rem;
+    text-align: left;
+  }
+
+  .training-table td:first-child::before {
+    font-size: 0.68rem;
+  }
+
+  .training-table td:first-child {
+    color: var(--tren-text);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .training-table td:last-child .d-flex {
+    justify-content: stretch !important;
+    width: 100%;
+  }
+
+  .training-table td:last-child {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0.55rem;
+    text-align: left;
+  }
+
+  .table-btn {
+    width: 100%;
+  }
+
+  .training-skeleton-row {
+    border: 1px solid var(--tren-border);
+    border-radius: 12px;
+    grid-template-columns: 1fr;
+    margin: 0.85rem;
+    padding: 1rem;
+  }
+
+  .skeleton-block.time,
+  .skeleton-block.status,
+  .skeleton-block.action {
+    display: block;
+  }
+}
+
+/* Baš mali telefoni */
+@media (max-width: 575.98px) {
+  .container-fluid.p-4 {
+    padding: 0.75rem !important;
+  }
+
+  .training-btn {
+    width: 100%;
+  }
+
+  .training-table {
+    padding: 0.65rem;
+  }
+
+  .training-table td {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.75rem 0.85rem;
+    text-align: left;
+  }
+
+  .training-status {
+    white-space: normal;
+  }
+
+  .lazy-load-trigger {
+    min-height: 56px;
+    padding: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block {
+    animation: none;
+  }
+}
+
+.user-pagination {
+  align-items: center;
+  border-top: 1px solid var(--tren-border);
+  display: flex;
+  gap: 0.35rem;
+  justify-content: flex-end;
+  padding: 0.8rem 1rem;
+}
+
+.page-btn {
+  align-items: center;
+  background: var(--tren-surface);
+  border: 1px solid var(--tren-border);
+  border-radius: 4px;
+  color: var(--tren-muted);
+  display: inline-flex;
+  font-size: 0.85rem;
+  font-weight: 700;
+  height: 32px;
+  justify-content: center;
+  min-width: 32px;
+  padding: 0 0.45rem;
+}
+
+.page-btn:hover:not(:disabled),
+.page-btn.active {
+  border-color: var(--tren-primary);
+  color: var(--tren-primary);
+}
+
+.page-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.pagination-ellipsis {
+  color: var(--tren-muted);
+  padding: 0 0.25rem;
+}

@@ -1,0 +1,7 @@
+<div
+   class="badge tren-badge" [class.w-100]="fullWidth() === true"
+  [class.success]="variant() === 'success'"
+  [class.danger]="variant() === 'danger'"
+  [class.neutral]="variant() === 'neutral'">
+  <ng-content></ng-content>
+</div>

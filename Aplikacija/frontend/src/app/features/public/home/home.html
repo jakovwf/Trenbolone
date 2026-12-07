@@ -1,0 +1,75 @@
+<section class="home-hero">
+  <div class="container hero-content">
+    <div class="hero-copy">
+      <h1 class="fst-italic big-text">
+        <span class="lead-text text-tren-primary d-block">OTKLJUČAJ SVOJ</span>
+        MAKSIMALNI <br />
+        POTENCIJAL
+      </h1>
+
+      <p class="hero-description text-tren-muted">
+        Trenbolone Gym spaja 24/7 pristup, ozbiljnu opremu, online članarine i trenere koji ti pomažu da plan pretvoriš u rutinu.
+      </p>
+
+      <div class="hero-actions">
+        <app-ui-button variant="primary" class="big-btn" routerLink="/auth/register">Postani član</app-ui-button>
+        <app-ui-button variant="outline" class="big-btn" routerLink="/trainers">Upoznaj trenere</app-ui-button>
+      </div>
+
+      <div class="hero-points">
+        <span><i class="bi bi-clock"></i> 24/7 pristup</span>
+        <span><i class="bi bi-credit-card"></i> Online kupovina</span>
+        <span><i class="bi bi-person-check"></i> Personalni treninzi</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<app-services-section></app-services-section>
+<app-pricing-section></app-pricing-section>
+
+@if (featuredTrainers.length > 0) {
+  <section class="trainers-preview">
+    <div class="container">
+      <div class="section-heading">
+        <div>
+          <h1>TRENIRAJ SA STRUČNJACIMA</h1>
+          <p class="text-tren-muted mb-0">Izaberi trenera, pogledaj specijalizacije i zakaži termin kroz aplikaciju.</p>
+        </div>
+        <a class="section-link" routerLink="/trainers">Svi treneri <i class="bi bi-arrow-right-short"></i></a>
+      </div>
+
+      <div class="trainer-preview-grid">
+        @for (trainer of featuredTrainers; track trainer.id) {
+          <a class="trainer-preview-card" [routerLink]="['/trainers', trainer.username || trainer.id]">
+            <div class="trainer-preview-photo">
+              @if (trainer.profileImageUrl) {
+                <img [src]="trainer.profileImageUrl" [alt]="trainer.trainerFullName || 'Trener'">
+              } @else {
+                <span>{{ initials(trainer) }}</span>
+              }
+            </div>
+
+            <div class="trainer-preview-body">
+              <div class="trainer-preview-top">
+                <h2>{{ trainer.trainerFullName || 'Trener' }}</h2>
+                <span [class.online]="trainer.isOnline">{{ trainer.isOnline ? 'Online' : 'Offline' }}</span>
+              </div>
+              <p>{{ trainer.bio || 'Pogledaj profil trenera i dostupne termine.' }}</p>
+
+              @if (trainer.specializations.length > 0) {
+                <div class="trainer-tags">
+                  @for (specialization of trainer.specializations.slice(0, 3); track specialization) {
+                    <small>{{ specialization }}</small>
+                  }
+                </div>
+              }
+            </div>
+          </a>
+        }
+      </div>
+    </div>
+  </section>
+}
+
+<app-location-section [settings]="gymSettings"></app-location-section>

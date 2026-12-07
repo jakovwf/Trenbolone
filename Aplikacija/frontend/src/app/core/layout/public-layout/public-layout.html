@@ -1,0 +1,178 @@
+<div class="min-vh-100 d-flex flex-column bg-tren">
+  <header
+    class="public-header position-sticky top-0 z-3 border-bottom border-tren"
+    [class.public-header-hidden]="headerHidden"
+  >
+    <nav class="container header-nav">
+      <div class="nav-left">
+        <a class="brand text-tren-primary fw-bold" routerLink="/">
+          <img src="https://res.cloudinary.com/dkdgy6r9c/image/upload/v1781026554/logo_eij6az.png" height="50px" alt="Trenbolone logo"/>
+          TRENBOLONE
+        </a>
+      </div>
+
+      <ul class="nav-group nav-center d-none d-lg-flex">
+        <li>
+          <a
+            class="nav-link"
+            routerLink="/"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+          >Početna</a>
+        </li>
+        <li>
+          <a class="nav-link" routerLink="/shop" routerLinkActive="active">Web prodavnica</a>
+        </li>
+        <li>
+          <a class="nav-link" routerLink="/trainers" routerLinkActive="active">Treneri</a>
+        </li>
+      </ul>
+
+      <div class="nav-right d-none d-lg-flex">
+        <ul class="nav-group">
+          @if (isLoggedIn()) {
+            <li>
+              <a class="nav-link" routerLink="/cart" routerLinkActive="active"><i class="bi bi-cart big-icon"></i></a>
+            </li>
+            <li>
+              <a class="nav-link" [routerLink]="getDashboardUrl()" routerLinkActive="active"><i class="bi bi-person-fill big-icon"></i></a>
+            </li>
+          } @else {
+            <li>
+              <a class="nav-link" routerLink="/auth/login" routerLinkActive="active">Prijavi se</a>
+            </li>
+            <li>
+              <a class="nav-link reg-btn" routerLink="/auth/register" routerLinkActive="active">Registruj se</a>
+            </li>
+            <li>
+              <a class="nav-link" routerLink="/cart" routerLinkActive="active">
+                <i class="bi bi-cart big-icon"></i>
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <button
+        class="menu-toggle d-lg-none"
+        type="button"
+        (click)="toggleMenu()"
+        [class.menu-toggle-active]="mobileMenuOpen && !mobileMenuClosing"
+        [attr.aria-expanded]="mobileMenuOpen && !mobileMenuClosing"
+        aria-label="Otvori meni"
+      >
+        <i
+          class="bi"
+          [class.bi-list]="!mobileMenuOpen || mobileMenuClosing"
+          [class.bi-x-lg]="mobileMenuOpen && !mobileMenuClosing"
+        ></i>
+      </button>
+    </nav>
+
+    @if (mobileMenuOpen || mobileMenuClosing) {
+      <div class="mobile-nav d-lg-none" [class.mobile-nav-closing]="mobileMenuClosing">
+        <a
+          class="nav-link"
+          routerLink="/"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          (click)="closeMenu()"
+        >
+          <i class="bi bi-house-door"></i>
+          <span>Početna</span>
+        </a>
+        <a class="nav-link" routerLink="/shop" routerLinkActive="active" (click)="closeMenu()">
+          <i class="bi bi-bag"></i>
+          <span>Web prodavnica</span>
+        </a>
+        <a class="nav-link" routerLink="/trainers" routerLinkActive="active" (click)="closeMenu()">
+          <i class="bi bi-person-badge"></i>
+          <span>Treneri</span>
+        </a>
+
+        @if (isLoggedIn()) {
+          <a class="nav-link" routerLink="/cart" routerLinkActive="active" (click)="closeMenu()">
+            <i class="bi bi-cart"></i>
+            <span>Korpa</span>
+          </a>
+
+          <a class="nav-link" [routerLink]="getDashboardUrl()" routerLinkActive="active" (click)="closeMenu()">
+            <i class="bi bi-person-fill"></i>
+            <span>Nalog</span>
+          </a>
+        } @else {
+          <a class="nav-link" routerLink="/auth/login" routerLinkActive="active" (click)="closeMenu()">
+            <i class="bi bi-box-arrow-in-right"></i>
+            <span>Prijava</span>
+          </a>
+          <a class="nav-link" routerLink="/auth/register" routerLinkActive="active" (click)="closeMenu()">
+            <i class="bi bi-person-plus"></i>
+            <span>Registracija</span>
+          </a>
+
+          <a class="nav-link" routerLink="/cart" routerLinkActive="active" (click)="closeMenu()">
+            <i class="bi bi-cart"></i>
+            <span>Korpa</span>
+          </a>
+        }
+      </div>
+    }
+  </header>
+
+  <app-toast-container />
+
+  @if (isLoggedIn()) {
+    <a
+      class="mobile-dashboard-shortcut btn reg-btn position-fixed bottom-0 end-0 m-3 d-lg-none rounded-circle shadow d-inline-flex align-items-center justify-content-center"
+      [routerLink]="getDashboardUrl()"
+      aria-label="Otvori nalog"
+      title="Nalog"
+    >
+      <i class="bi bi-person-fill big-icon" aria-hidden="true"></i>
+    </a>
+  }
+
+  <main class="grow">
+    <router-outlet />
+  </main>
+
+  <footer class="public-footer border-top border-tren">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="footer-brand text-tren-primary fw-bold" routerLink="/">
+            <img src="https://res.cloudinary.com/dkdgy6r9c/image/upload/v1781026554/logo_eij6az.png" height="42px" alt="Trenbolone logo"/>
+            TRENBOLONE
+          </a>
+          <p class="text-tren-muted mb-0 mt-3">Teretana, web prodavnica, članarine i treneri na jednom mestu.</p>
+        </div>
+
+        <div>
+          <h5>Navigacija</h5>
+          <a routerLink="/">Početna</a>
+          <a routerLink="/shop">Web prodavnica</a>
+          <a routerLink="/trainers">Treneri</a>
+          <a routerLink="/cart">Korpa</a>
+        </div>
+
+        <div>
+          <h5>Nalog</h5>
+          <a routerLink="/auth/login">Prijava</a>
+          <a routerLink="/auth/register">Registracija</a>
+          <a [routerLink]="getDashboardUrl()">Moj profil</a>
+        </div>
+
+        <div>
+          <h5>Kontakt</h5>
+          <p>Aleksandra Medvedeva 4, Niš 18000</p>
+          <p>+381 061 111 1111</p>
+          <p>info@trenbolone.rs</p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p class="text-tren-muted small mb-0">© 2026 Trenbolone. Sva prava zadržana.</p>
+      </div>
+    </div>
+  </footer>
+</div>

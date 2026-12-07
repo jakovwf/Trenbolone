@@ -1,0 +1,56 @@
+<section class="auth-page">
+    <h1 class="header-auth"><a class="nav-link" routerLink="/">TRENBOLONE</a></h1> 
+    <app-ui-card class="auth-card" [liftOnHover]="false">
+        <h1>Prijava</h1>
+
+        @if (authMessage()) {
+            <app-alert type="info" [message]="authMessage()"></app-alert>
+        }
+
+        <div class="auth-card-content mt-4"> 
+            <p class="auth-field">
+                <i class="bi bi-person-circle"></i>  
+                <input type="text" class="fs-6 ms-2" placeholder="Email ili korisničko ime" [(ngModel)]="emailOrUsername"/>
+            </p>
+
+            <p class="auth-field">
+                <i class="bi bi-asterisk"></i>
+                <input type="password" class="fs-6 ms-2" placeholder="Lozinka" [(ngModel)]="password"/>
+            </p>
+
+            @if (errorMessage()) {
+                <p class="auth-error">
+                    {{ errorMessage() }}
+                </p>
+}
+
+            <p class="auth-switch">
+                Nemate nalog?
+                <a
+                    class="text-tren-primary"
+                    routerLink="/auth/register"
+                    queryParamsHandling="preserve"
+                >
+                    Registrujte se
+                </a>
+            </p> 
+            
+            <app-ui-button
+                variant="primary"
+                [fullWidth]="true"
+                [enabled]="!isLoading()"
+                class="auth-submit mt-4"
+                (click)="onLogin()"
+            >
+                @if (isLoading()) {
+                    <span class="auth-loading-content">
+                        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                        Prijavljivanje...
+                    </span>
+                } @else {
+                    Prijavi se
+                }
+            </app-ui-button>
+        </div>
+    </app-ui-card>
+</section>

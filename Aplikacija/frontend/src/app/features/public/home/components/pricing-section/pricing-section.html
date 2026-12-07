@@ -1,0 +1,44 @@
+<section class="pricing-section">
+  <div class="pricing-heading">
+    <h1>CENOVNIK</h1>
+    <p class="small-text">
+      Izaberi članarinu koja ti najviše odgovara i nastavi kupovinu online kroz našu web prodavnicu.
+    </p>
+  </div>
+
+  @if (isLoading) {
+    <div class="sub-cards" aria-label="Učitavanje cenovnika">
+      @for (item of skeletonItems; track $index) {
+        <app-subscription-skeleton-card></app-subscription-skeleton-card>
+      }
+    </div>
+  } @else if (errorMessage) {
+    <div class="pricing-state">{{ errorMessage }}</div>
+  } @else if (memberships.length === 0) {
+    <div class="pricing-state">Trenutno nema dostupnih članarina.</div>
+  } @else {
+    <div class="sub-cards">
+      @for (membership of memberships; track membership.id) {
+        <app-subscription-card
+          [variant]="isPopular(membership) ? 'popular' : 'normal'"
+          [name]="membership.name"
+          [price]="formatPrice(membership.price)"
+          currency="RSD"
+          [period]="membership.durationDays + ' dana'"
+          [description]="membership.description"
+          [pros]="[
+            'Neograničen pristup teretani tokom trajanja članarine',
+            'Automatska aktivacija i online evidencija članarine',
+            'Mogućnost rezervacije termina kod trenera'
+          ]"
+          [cons]="[]"
+          [btnText]="'IZABERI'"
+          (selected)="chooseMembership(membership)">
+        </app-subscription-card>
+      }
+    </div>
+    <p class="pricing-note">
+      Nakon kupovine članarina se vezuje za tvoj nalog i omogućava korišćenje QR pristupa teretani.
+    </p>
+  }
+</section>

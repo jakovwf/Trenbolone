@@ -1,0 +1,65 @@
+<form class="profile-form" (ngSubmit)="submit()">
+  <div class="form-grid">
+    <div>
+      <label class="form-label" for="firstName">Ime</label>
+      <input id="firstName" class="form-control profile-input" name="first_name" required [(ngModel)]="form.first_name">
+      @if (errors['first_name']) {
+        <div class="form-error">{{ errors['first_name'] }}</div>
+      }
+    </div>
+
+    <div>
+      <label class="form-label" for="lastName">Prezime</label>
+      <input id="lastName" class="form-control profile-input" name="last_name" required [(ngModel)]="form.last_name">
+      @if (errors['last_name']) {
+        <div class="form-error">{{ errors['last_name'] }}</div>
+      }
+    </div>
+  </div>
+
+  <label class="form-label" for="phone">Telefon</label>
+  <div class="phone-input-shell" [class.invalid]="!!errors['phonenumber']">
+    <span class="phone-prefix">+381</span>
+    <input
+      id="phone"
+      class="form-control profile-input"
+      type="tel"
+      name="phonenumber"
+      placeholder="6X XXX XXX(X)"
+      inputmode="numeric"
+      autocomplete="tel-national"
+      aria-label="Broj telefona sa pozivnim brojem plus 381"
+      required
+      [(ngModel)]="form.phonenumber"
+      (input)="onPhoneInput($event)">
+  </div>
+  @if (errors['phonenumber']) {
+    <div class="form-error">{{ errors['phonenumber'] }}</div>
+  }
+
+  <label class="form-label" for="grad">Grad</label>
+  <input id="grad" class="form-control profile-input" name="grad" maxlength="100" [(ngModel)]="form.grad">
+  @if (errors['grad']) {
+    <div class="form-error">{{ errors['grad'] }}</div>
+  }
+
+  <label class="form-label" for="ulica">Ulica</label>
+  <input id="ulica" class="form-control profile-input" name="ulica" maxlength="100" [(ngModel)]="form.ulica">
+  @if (errors['ulica']) {
+    <div class="form-error">{{ errors['ulica'] }}</div>
+  }
+
+  <label class="form-label" for="kucni_broj">Kućni broj</label>
+  <input id="kucni_broj" class="form-control profile-input" name="kucni_broj" maxlength="20" [(ngModel)]="form.kucni_broj">
+
+  <div class="form-actions">
+    <button class="btn profile-secondary-btn" type="button" (click)="cancel.emit()" [disabled]="isSaving()">Odustani</button>
+    <button class="btn profile-save-btn" type="submit" [disabled]="isSaving()">
+      @if (isSaving()) {
+        Čuvanje...
+      } @else {
+        Sačuvaj izmene
+      }
+    </button>
+  </div>
+</form>

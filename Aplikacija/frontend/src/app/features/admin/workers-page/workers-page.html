@@ -1,0 +1,158 @@
+<div id="workers-page-top" class="container-fluid p-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h2 class="mb-1 text-tren-primary">Radnici</h2>
+      <p class="mb-0 text-tren-muted">Pregled, dodavanje i izmena zaposlenih radnika.</p>
+    </div>
+
+    <button class="btn admin-btn" type="button" (click)="loadWorkers()" [disabled]="isLoading">
+      <i class="bi bi-arrow-clockwise me-2"></i>
+      Osveži
+    </button>
+  </div>
+
+  @if (errorMessage) {
+    <app-alert type="error" [message]="errorMessage"></app-alert>
+  }
+
+  @if (successMessage) {
+    <app-alert type="success" [message]="successMessage"></app-alert>
+  }
+
+  <div class="workers-summary mb-4">
+    <div class="admin-card summary-card">
+      <div class="summary-label">Ukupno radnika</div>
+      <div class="summary-value">{{ workers.length }}</div>
+    </div>
+    <div class="admin-card summary-card">
+      <div class="summary-label">Aktivni radnici</div>
+      <div class="summary-value">{{ activeWorkersCount }}</div>
+    </div>
+    <div class="admin-card summary-card">
+      <div class="summary-label">Svi korisnici</div>
+      <div class="summary-value">{{ users.length }}</div>
+    </div>
+  </div>
+
+  <div class="workers-grid">
+    <div class="card admin-card">
+      <div class="card-header admin-header d-flex align-items-center justify-content-between">
+        <h5 class="mb-0">Lista radnika</h5>
+        @if (isLoading) {
+          <div class="spinner-border spinner-border-sm text-tren-primary" role="status">
+            <span class="visually-hidden">Učitavanje...</span>
+          </div>
+        }
+      </div>
+
+      <div class="card-body p-0">
+        @if (!isLoading && workers.length === 0) {
+          <div class="empty-state">Nema radnika.</div>
+        } @else {
+          <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle mb-0 admin-table">
+              <thead>
+                <tr>
+                  <th>Radnik</th>
+                  <th>Kontakt</th>
+                  <th>Adresa</th>
+                  <th>Status</th>
+                  <th class="text-end">Akcije</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (worker of workers; track worker.id) {
+                  <tr [class.selected-row]="selectedWorker?.id === worker.id">
+                    <td data-label="Radnik">
+                      <div class="fw-semibold">{{ worker.first_name }} {{ worker.last_name }}</div>
+                      <div class="small text-tren-muted">{{ worker.username }}</div>
+                    </td>
+                    <td data-label="Kontakt">
+                      <div>{{ worker.email }}</div>
+                      <div class="small text-tren-muted">{{ worker.phonenumber }}</div>
+                    </td>
+                    <td data-label="Adresa">{{ worker.adresa }}</td>
+                    <td data-label="Status">
+                      <span class="admin-status" [class.status-active]="worker.is_active" [class.status-inactive]="!worker.is_active">
+                        {{ worker.is_active ? 'Aktivan' : 'Neaktivan' }}
+                      </span>
+                    </td>
+                    <td data-label="Akcije">
+                      <div class="d-flex justify-content-end gap-2">
+                        <button class="btn table-btn" type="button" (click)="selectWorker(worker)"><i class="bi bi-pencil-square me-2"></i>Izmeni</button>
+                        <button class="btn table-btn danger" type="button" (click)="requestDeleteWorker(worker)" [disabled]="actionId === worker.id"><i class="bi bi-trash3 me-2"></i>Ukloni</button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div id="worker-form-card" class="card admin-card details-card">
+      <div class="card-header admin-header d-flex align-items-center justify-content-between">
+        <h5 class="mb-0">{{ selectedWorker ? 'Izmena radnika' : 'Novi radnik' }}</h5>
+        <button class="btn table-btn" type="button" (click)="newWorker()">Novi</button>
+      </div>
+
+      <div class="card-body">
+        <form class="admin-form" (ngSubmit)="saveWorker()">
+          <div class="form-row">
+            <div>
+              <label class="form-label details-label" for="firstName">Ime</label>
+              <input id="firstName" class="form-control admin-input" name="first_name" required [(ngModel)]="workerForm.first_name">
+            </div>
+            <div>
+              <label class="form-label details-label" for="lastName">Prezime</label>
+              <input id="lastName" class="form-control admin-input" name="last_name" required [(ngModel)]="workerForm.last_name">
+            </div>
+          </div>
+
+          <label class="form-label details-label" for="username">Korisničko ime</label>
+          <input id="username" class="form-control admin-input" name="username" required [(ngModel)]="workerForm.username">
+
+          <label class="form-label details-label" for="email">Email</label>
+          <input id="email" class="form-control admin-input" type="email" name="email" required [(ngModel)]="workerForm.email">
+
+          <label class="form-label details-label" for="password">Lozinka</label>
+          <input
+            id="password"
+            class="form-control admin-input"
+            type="password"
+            name="password"
+            [required]="!selectedWorker"
+            [(ngModel)]="workerForm.password"
+            [placeholder]="selectedWorker ? 'Ostavi prazno za nepromenjeno' : ''">
+
+          <label class="form-label details-label" for="phone">Telefon</label>
+          <div class="phone-input-shell">
+            <span class="phone-prefix">+381</span>
+            <input
+              id="phone"
+              class="form-control admin-input"
+              type="tel"
+              name="phonenumber"
+              placeholder="6X XXX XXX(X)"
+              inputmode="numeric"
+              autocomplete="tel-national"
+              aria-label="Broj telefona sa pozivnim brojem plus 381"
+              required
+              [(ngModel)]="workerForm.phonenumber"
+              (input)="onPhoneInput($event)">
+          </div>
+
+          <label class="form-label details-label" for="address">Adresa</label>
+          <input id="address" class="form-control admin-input" name="adresa" maxlength="200" [(ngModel)]="workerForm.adresa">
+
+          <button class="btn save-btn w-100 mt-3" type="submit" [disabled]="actionId !== null">
+            Sačuvaj radnika
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+

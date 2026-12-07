@@ -1,0 +1,217 @@
+.orders-container {
+  max-width: 900px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.section-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--tren-text);
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--tren-border);
+  padding-bottom: 1rem;
+}
+
+.loading-state,
+.empty-orders {
+  text-align: center;
+  padding: 2rem;
+  color: var(--tren-muted);
+  background: var(--tren-surface);
+  border: 1px solid var(--tren-border);
+  border-radius: 12px;
+}
+
+.orders-stack {
+  display: grid;
+  gap: 1rem;
+}
+
+.order-card-fancy {
+  background: var(--tren-surface);
+  border: 1px solid var(--tren-border);
+  padding: 1.25rem;
+  border-radius: 12px;
+}
+
+.order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--tren-border);
+}
+
+.order-num {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--tren-text);
+}
+
+.order-status-pill {
+  padding: 0.25rem 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+
+.order-status-pill[data-status="Pending"] {
+  background: rgba(182, 255, 0, 0.14);
+  border-color: rgba(182, 255, 0, 0.45);
+  color: var(--tren-primary);
+}
+
+.order-status-pill[data-status="Confirmed"] {
+  background: linear-gradient(135deg, rgba(182, 255, 0, 0.18), rgba(94, 214, 126, 0.1));
+  border-color: rgba(182, 255, 0, 0.5);
+  color: var(--tren-primary);
+  box-shadow: 0 0 0 3px rgba(182, 255, 0, 0.06);
+}
+
+.order-status-pill[data-status="Processing"] {
+  background: rgba(106, 174, 255, 0.14);
+  border-color: rgba(106, 174, 255, 0.45);
+  color: #8fc2ff;
+}
+
+.order-status-pill[data-status="Shipped"] {
+  background: rgba(106, 174, 255, 0.14);
+  border-color: rgba(106, 174, 255, 0.45);
+  color: #8fc2ff;
+}
+
+.order-status-pill[data-status="Delivered"] {
+  background: rgba(182, 255, 0, 0.14);
+  border-color: rgba(182, 255, 0, 0.45);
+  color: var(--tren-primary);
+}
+
+.order-status-pill[data-status="Cancelled"] {
+  background: rgba(255, 92, 92, 0.12);
+  border-color: rgba(255, 92, 92, 0.42);
+  color: var(--tren-danger);
+}
+
+.order-status-pill[data-status="Returned"] {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--tren-border);
+  color: var(--tren-muted);
+}
+
+.order-items-list {
+  margin-bottom: 1rem;
+}
+
+.mini-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--tren-border);
+}
+
+.mini-item:last-child {
+  border-bottom: none;
+}
+
+.item-name {
+  font-size: 0.95rem;
+  color: var(--tren-text);
+  font-weight: 500;
+}
+
+.item-qty {
+  font-size: 0.85rem;
+  color: var(--tren-muted);
+}
+
+.item-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.item-subtotal {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--tren-text);
+}
+
+.order-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--tren-border);
+}
+
+.order-meta span {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--tren-muted);
+  margin-top: 0.25rem;
+}
+
+.total-label {
+  font-size: 0.85rem;
+  color: var(--tren-muted);
+  display: block;
+  text-align: right;
+}
+
+.total-amount {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--tren-primary);
+}
+
+.error-state {
+  text-align: center;
+  padding: 2rem;
+  color: var(--tren-danger);
+  background: rgba(255, 92, 92, 0.08);
+  border: 1px solid rgba(255, 92, 92, 0.3);
+}
+
+.user-pagination {
+  align-items: center;
+  display: flex;
+  gap: 0.35rem;
+  justify-content: center;
+  padding-top: 1rem;
+}
+
+.page-btn {
+  align-items: center;
+  background: var(--tren-surface);
+  border: 1px solid var(--tren-border);
+  border-radius: 4px;
+  color: var(--tren-muted);
+  display: inline-flex;
+  font-size: 0.85rem;
+  font-weight: 700;
+  height: 32px;
+  justify-content: center;
+  min-width: 32px;
+  padding: 0 0.45rem;
+}
+
+.page-btn:hover:not(:disabled),
+.page-btn.active {
+  border-color: var(--tren-primary);
+  color: var(--tren-primary);
+}
+
+.page-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.pagination-ellipsis {
+  color: var(--tren-muted);
+  padding: 0 0.25rem;
+}

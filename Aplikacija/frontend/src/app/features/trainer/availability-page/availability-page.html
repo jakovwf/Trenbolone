@@ -1,0 +1,262 @@
+<div class="container-fluid p-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h2 class="mb-1 text-tren-primary">Radno vreme</h2>
+      <p class="mb-0 text-tren-muted">Podesi radne dane i aplikacija će automatski napraviti slobodne termine.</p>
+    </div>
+
+    <button class="btn trainer-btn" type="button" (click)="loadAvailability()" [disabled]="isLoading || !trainerProfile">
+      <i class="bi bi-arrow-clockwise me-2"></i>
+      Osveži
+    </button>
+  </div>
+
+  @if (errorMessage) {
+    <app-alert type="error" [message]="errorMessage"></app-alert>
+  }
+
+  @if (successMessage) {
+    <app-alert type="success" [message]="successMessage"></app-alert>
+  }
+
+  @if (gymSettings) {
+    <app-alert
+      type="info"
+      [message]="'Termini mogu da se zakazuju samo izmedju: ' + gymSettings.openTime + ' - ' + gymSettings.closeTime + '.'">
+    </app-alert>
+  }
+
+  <div class="availability-grid">
+    <div class="availability-forms">
+      <div class="card trainer-card">
+        <div class="card-header trainer-header">
+          <h5 class="mb-0">Radno vreme trenera</h5>
+        </div>
+        <div class="card-body">
+          <form (ngSubmit)="generateWorkingHours()">
+            <div class="details-label">Radni dani</div>
+            <div class="weekday-picker mb-3">
+              @for (day of weekDays; track day.value) {
+                <button
+                  class="weekday-btn"
+                  type="button"
+                  [class.active]="selectedWorkDays.includes(day.value)"
+                  (click)="toggleWorkDay(day.value)">
+                  {{ day.label }}
+                </button>
+              }
+            </div>
+
+            <div class="form-row">
+              <div>
+                <label class="form-label details-label" for="workStartTime">Početak rada</label>
+                <select
+                  id="workStartTime"
+                  class="form-select trainer-input"
+                  name="workStartTime"
+                  required
+                  [(ngModel)]="workStartTime">
+                  @for (time of timeOptions; track time) {
+                    <option [ngValue]="time">{{ time }}</option>
+                  }
+                </select>
+              </div>
+
+              <div>
+                <label class="form-label details-label" for="workEndTime">Kraj rada</label>
+                <select
+                  id="workEndTime"
+                  class="form-select trainer-input"
+                  name="workEndTime"
+                  required
+                  [(ngModel)]="workEndTime">
+                  @for (time of timeOptions; track time) {
+                    <option [ngValue]="time">{{ time }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row mt-3">
+              <div>
+                <label class="form-label details-label" for="workDuration">Trajanje termina</label>
+                <select
+                  id="workDuration"
+                  class="form-select trainer-input"
+                  name="workDuration"
+                  required
+                  [(ngModel)]="workDurationMinutes">
+                  @for (duration of durationOptions; track duration.value) {
+                    <option [ngValue]="duration.value">{{ duration.label }}</option>
+                  }
+                </select>
+              </div>
+
+              <div>
+                <label class="form-label details-label" for="generateDaysAhead">Generiši za</label>
+                <select
+                  id="generateDaysAhead"
+                  class="form-select trainer-input"
+                  name="generateDaysAhead"
+                  required
+                  [(ngModel)]="generateDaysAhead">
+                  <option [ngValue]="7">7 dana</option>
+                  <option [ngValue]="14">14 dana</option>
+                  <option [ngValue]="30">30 dana</option>
+                </select>
+              </div>
+            </div>
+
+            <button class="btn save-btn w-100 mt-4" type="submit" [disabled]="isGenerating || isSaving || !trainerProfile">
+              @if (isGenerating) {
+                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+              }
+              Napravi termine iz radnog vremena
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card trainer-card">
+        <div class="card-header trainer-header">
+          <h5 class="mb-0">Dodatni termin</h5>
+        </div>
+        <div class="card-body">
+          <form (ngSubmit)="createAvailability()">
+            <mat-form-field appearance="outline" class="material-date-field w-100">
+              <mat-label>Datum termina</mat-label>
+              <input
+                matInput
+                [matDatepicker]="picker"
+                [min]="minDate"
+                [max]="maxDate"
+                name="availabilityDate"
+                readonly
+                [(ngModel)]="selectedDate">
+              <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+              <mat-datepicker #picker panelClass="tren-availability-datepicker"></mat-datepicker>
+            </mat-form-field>
+
+            @if (selectedDate) {
+              <div class="selected-date-summary">
+                <i class="bi bi-calendar-check"></i>
+                <span>Izabrano: {{ selectedDate | date:'dd.MM.yyyy' }}</span>
+              </div>
+            }
+
+            <div class="form-row mt-3">
+              <div>
+                <label class="form-label details-label" for="startTime">Početak</label>
+                <select
+                  id="startTime"
+                  class="form-select trainer-input"
+                  name="startTime"
+                  required
+                  [(ngModel)]="selectedStartTime">
+                  @for (time of timeOptions; track time) {
+                    <option [ngValue]="time">{{ time }}</option>
+                  }
+                </select>
+              </div>
+
+              <div>
+                <label class="form-label details-label" for="duration">Trajanje</label>
+                <select
+                  id="duration"
+                  class="form-select trainer-input"
+                  name="duration"
+                  required
+                  [(ngModel)]="selectedDurationMinutes">
+                  @for (duration of durationOptions; track duration.value) {
+                    <option [ngValue]="duration.value">{{ duration.label }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+
+            <button class="btn save-btn w-100 mt-4" type="submit" [disabled]="isSaving || isGenerating || !trainerProfile">
+              @if (isSaving) {
+                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+              }
+              Dodaj dodatni termin
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="card trainer-card">
+      <div class="card-header trainer-header d-flex align-items-center justify-content-between">
+        <h5 class="mb-0">Moji termini</h5>
+        @if (isLoading) {
+          <span class="spinner-border spinner-border-sm text-tren-primary" role="status" aria-hidden="true"></span>
+        }
+      </div>
+
+      <div class="card-body p-0">
+        @if (!isLoading && availability.length === 0) {
+          <div class="empty-state">Nema dodatih termina.</div>
+        } @else {
+          <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle mb-0 trainer-table">
+              <thead>
+                <tr>
+                  <th>Datum</th>
+                  <th>Vreme</th>
+                  <th>Status</th>
+                  <th class="text-end">Akcije</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (slot of pagedAvailability; track slot.id) {
+                  <tr>
+                    <td data-label="Datum">{{ slot.startTime | date:'dd.MM.yyyy' }}</td>
+                    <td data-label="Vreme">{{ slot.startTime | date:'HH:mm' }} - {{ slot.endTime | date:'HH:mm' }}</td>
+                    <td data-label="Status">
+                      <span class="availability-status" [class.unavailable]="!slot.isAvailable">
+                        {{ slot.isAvailable ? 'Slobodan' : 'Zauzet' }}
+                      </span>
+                    </td>
+                    <td data-label="Akcije">
+                      <div class="d-flex justify-content-end">
+                        <button
+                          class="btn table-btn danger"
+                          type="button"
+                          (click)="deleteAvailability(slot)"
+                          [disabled]="actionId === slot.id || !slot.isAvailable">
+                          Obriši
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          @if (availability.length > pageSize) {
+            <div class="availability-pagination">
+              <button class="page-btn" type="button" (click)="setPage(currentPage - 1)" [disabled]="currentPage === 1">
+                <i class="bi bi-chevron-left"></i>
+              </button>
+
+              @for (page of pageNumbers; track page) {
+                <button
+                  class="page-btn"
+                  type="button"
+                  [class.active]="currentPage === page"
+                  (click)="setPage(page)">
+                  {{ page }}
+                </button>
+              }
+
+              <button class="page-btn" type="button" (click)="setPage(currentPage + 1)" [disabled]="currentPage === totalPages">
+                <i class="bi bi-chevron-right"></i>
+              </button>
+            </div>
+          }
+        }
+      </div>
+    </div>
+  </div>
+</div>

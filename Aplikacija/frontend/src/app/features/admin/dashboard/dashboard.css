@@ -1,0 +1,165 @@
+.profile-container {
+  max-width: 600px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.profile-card {
+  background: var(--tren-surface);
+  border: 1px solid var(--tren-border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.profile-banner {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  display: block;
+}
+
+.profile-banner-placeholder {
+  width: 100%;
+  height: 200px;
+  background: linear-gradient(135deg, var(--tren-surface), var(--tren-light-bg));
+}
+
+.profile-body {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.profile-name {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--tren-text);
+  margin: 0;
+}
+
+.profile-username {
+  color: var(--tren-muted);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.profile-badge {
+  background: var(--tren-primary);
+  color: #000;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.2rem 0.7rem;
+  border-radius: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.profile-divider {
+  width: 100%;
+  border: none;
+  border-top: 1px solid var(--tren-border);
+  margin: 1rem 0;
+}
+
+.profile-info-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.info-item {
+  background: var(--tren-surface-bg);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  text-align: left;
+}
+
+.info-label {
+  font-size: 0.7rem;
+  color: var(--tren-neutral);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.2rem;
+}
+
+.info-value {
+  font-size: 0.9rem;
+  color: var(--tren-text);
+  font-weight: 500;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.qr-section {
+  margin-top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.qr-label {
+  font-size: 0.8rem;
+  color: var(--tren-neutral);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.membership-card {
+  width: 100%;
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin-top: 0.5rem;
+  box-sizing: border-box;
+}
+
+.membership-card.active {
+  background: var(--tren-icon-bg);
+  border: 1px solid var(--tren-primary);
+}
+
+.membership-card.inactive {
+  background: #1f0d0d;
+  border: 1px solid var(--tren-danger);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--tren-danger);
+}
+
+.membership-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.membership-title {
+  color: var(--tren-text);
+  font-size: 0.95rem;
+  font-weight: 600;
+  flex: 1;
+}
+
+.membership-badge {
+  background: var(--tren-primary);
+  color: #000;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.15rem 0.6rem;
+  border-radius: 8px;
+}
+
+.membership-icon {
+  font-size: 1.1rem;
+}
+
+@media (max-width: 768px) {
+  .profile-info-grid {
+    grid-template-columns: 1fr;
+  }
+}

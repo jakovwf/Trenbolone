@@ -1,0 +1,30 @@
+<a class="trainer-card" [routerLink]="['/trainers', trainer().username || trainer().id]">
+  <div class="trainer-photo">
+    @if (trainer().profileImageUrl) {
+      <img [src]="trainer().profileImageUrl" [alt]="trainer().trainerFullName || 'Trener'">
+    } @else {
+      <span>{{ initials() }}</span>
+    }
+  </div>
+
+  <div class="trainer-body">
+    <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+      <h2>{{ trainer().trainerFullName || 'Trener' }}</h2>
+      <span class="trainer-status" [class.online]="trainer().isOnline">
+        {{ trainer().isOnline ? 'Online' : 'Offline' }}
+      </span>
+    </div>
+
+    <p class="trainer-bio">{{ trainer().bio || 'Nema opisa.' }}</p>
+
+    @if (trainer().specializations.length > 0) {
+      <div class="tag-list">
+        @for (specialization of trainer().specializations.slice(0, 3); track specialization) {
+          <span>{{ specialization }}</span>
+        }
+      </div>
+    }
+
+    <span class="btn trainers-save-btn w-100 mt-3">Zakaži trening</span>
+  </div>
+</a>

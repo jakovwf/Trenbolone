@@ -1,0 +1,110 @@
+.admin-card {
+  background: var(--tren-surface);
+  border: 1px solid var(--tren-border);
+  color: var(--tren-text);
+  border-radius: 12px;
+}
+
+.admin-header {
+  background: var(--tren-surface);
+  border-bottom: 1px solid var(--tren-border);
+}
+
+.settings-grid {
+  align-items: start;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1.4fr) minmax(320px, 0.8fr);
+}
+
+.admin-btn,
+.save-btn {
+  background: transparent;
+  border: 1px solid var(--tren-border);
+  color: var(--tren-muted);
+  transition: all 0.2s ease;
+  border-radius: 8px;
+}
+
+.admin-btn:hover,
+.save-btn {
+  background: var(--tren-primary);
+  border-color: var(--tren-primary);
+  color: #000;
+  font-weight: 600;
+}
+
+.save-btn:hover {
+  background: var(--tren-hover);
+  border-color: var(--tren-hover);
+  color: #000;
+  box-shadow: 0 0.65rem 1.4rem rgba(202, 253, 0, 0.22);
+  transform: translateY(-2px);
+}
+
+.admin-form {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.details-label {
+  color: var(--tren-muted);
+  font-size: 0.85rem;
+  margin-bottom: 0.4rem;
+}
+
+.form-row {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.admin-input {
+  background: var(--tren-surface-bg);
+  border: 1px solid var(--tren-border);
+  color: var(--tren-text);
+  border-radius: 8px;
+}
+
+.admin-input:focus {
+  background: var(--tren-surface-bg);
+  border-color: var(--tren-primary);
+  box-shadow: 0 0 0 0.2rem rgba(182, 255, 0, 0.15);
+  color: var(--tren-text);
+}
+
+.preview-card {
+  position: sticky;
+  top: 1rem;
+}
+
+.preview-title {
+  color: var(--tren-primary);
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.preview-line {
+  align-items: center;
+  color: var(--tren-text);
+  display: flex;
+  gap: 0.65rem;
+  margin-top: 0.8rem;
+}
+
+.preview-line i {
+  color: var(--tren-primary);
+  width: 1.2rem;
+}
+
+@media (max-width: 992px) {
+  .settings-grid,
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .preview-card {
+    position: static;
+  }
+}

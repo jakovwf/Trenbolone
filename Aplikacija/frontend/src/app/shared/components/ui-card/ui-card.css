@@ -1,0 +1,36 @@
+:host{
+    display: block;
+}
+
+.ui-card {
+    height: 100%;
+    background: var(--tren-light-bg);
+    border: 1px solid rgba(202, 253, 0, 0.08);
+    border-radius: 8px;
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.18);
+    color: var(--tren-text);
+    overflow: hidden;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+    border-radius: 8px;
+}
+
+:host(:hover) .ui-card {
+    border-color: rgba(202, 253, 0, 0.28);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.26);
+    transform: translateY(-2px);
+}
+
+:host(:hover) .ui-card.no-hover-lift {
+    border-color: var(--tren-primary);
+    box-shadow: inset 0 0 0 1px var(--tren-primary), 0 16px 34px rgba(0, 0, 0, 0.22);
+    transform: none;
+}
+.ui-card-border{
+    border: 1px solid var(--tren-primary);
+    border-radius: 8px;
+}
+
+.ui-card-body {
+    padding: 1.5rem;
+    height: 100%;
+}

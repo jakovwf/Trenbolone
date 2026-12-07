@@ -1,0 +1,117 @@
+.profile-form {
+  display: grid;
+  gap: 16px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.form-label {
+  color: var(--tren-muted);
+  font-size: 14px;
+}
+
+.profile-input {
+  min-height: 44px;
+  border-color: var(--tren-border);
+  background: var(--tren-bg);
+  color: var(--tren-text);
+}
+
+.profile-input:focus {
+  border-color: var(--tren-primary);
+  box-shadow: 0 0 0 0.2rem rgba(182, 255, 0, 0.12);
+}
+
+.phone-input-shell {
+  display: flex;
+  width: 100%;
+}
+
+.phone-prefix {
+  align-items: center;
+  background: var(--tren-surface-bg);
+  border: 1px solid var(--tren-border);
+  border-radius: 8px 0 0 8px;
+  color: var(--tren-primary);
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-weight: 600;
+  padding: 0 0.8rem;
+}
+
+.phone-input-shell .profile-input {
+  border-left: 0;
+  border-radius: 0 8px 8px 0;
+  min-width: 0;
+}
+
+.phone-input-shell:focus-within .phone-prefix {
+  border-color: var(--tren-primary);
+}
+
+.phone-input-shell.invalid .phone-prefix,
+.phone-input-shell.invalid .profile-input {
+  border-color: rgba(255, 92, 92, 0.75);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.profile-save-btn,
+.profile-secondary-btn {
+  border-radius: 8px;
+  padding: 10px 16px;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.profile-save-btn {
+  background: var(--tren-primary);
+  color: #111;
+  font-weight: 700;
+}
+
+.profile-secondary-btn {
+  border: 1px solid var(--tren-border);
+  color: var(--tren-text);
+}
+
+.profile-save-btn:hover,
+.profile-save-btn:focus-visible {
+  background: var(--tren-hover);
+  border-color: var(--tren-hover);
+  color: #111;
+  box-shadow: 0 0.65rem 1.4rem rgba(202, 253, 0, 0.22);
+  transform: translateY(-2px);
+}
+
+.profile-secondary-btn:hover,
+.profile-secondary-btn:focus-visible {
+  border-color: var(--tren-primary);
+  color: var(--tren-primary);
+  box-shadow: 0 0.45rem 1rem rgba(202, 253, 0, 0.12);
+  transform: translateY(-2px);
+}
+
+@media (max-width: 640px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-actions {
+    flex-direction: column-reverse;
+  }
+}
+.form-error {
+  color: var(--tren-danger);
+  font-size: 12px;
+  margin-top: 4px;
+}
+

@@ -1,0 +1,11 @@
+@if (message()) {
+  <div class="tren-alert" [class]="'tren-alert ' + type()" role="alert">
+    <i [class]="iconClass()" aria-hidden="true"></i>
+    <div>
+      @if (title()) {
+        <strong>{{ title() }}</strong>
+      }
+      <p>{{ message() }}</p>
+    </div>
+  </div>
+}

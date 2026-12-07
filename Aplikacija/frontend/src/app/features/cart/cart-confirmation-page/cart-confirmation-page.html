@@ -1,0 +1,86 @@
+<section class="confirmation-page w-100">
+    <div class="confirmation-shell">
+        <header class="confirmation-header d-flex align-items-center justify-content-between gap-3 p-3">
+            <h1>TRENBOLONE</h1>
+            <div class="secure-status d-flex align-items-center gap-2 px-2 py-1">
+                <span></span>
+                Rezultat plaćanja
+            </div>
+        </header>
+
+        <div class="checkout-steps d-flex gap-4">
+            <span>01 Korpa</span>
+            <span>02 Dostava</span>
+            <span class="active">03 Potvrda</span>
+        </div>
+
+        <main class="confirmation-content p-3">
+            <section class="result-card p-4">
+                @if (status() === 'verifying') {
+                    <div class="result-icon verifying">
+                        <i class="bi bi-arrow-repeat"></i>
+                    </div>
+                    <h2>Proveravamo plaćanje</h2>
+                    <p>Potvrđujemo transakciju sa sistemom za plaćanje.</p>
+                }
+
+                @if (status() === 'success') {
+                    <div class="result-icon success">
+                        <i class="bi bi-check-lg"></i>
+                    </div>
+                    <h2>Plaćanje je potvrđeno</h2>
+                    <p>Vaša porudžbina je potvrđena i korpa je ispražnjena.</p>
+
+                    <div class="result-actions d-flex flex-wrap justify-content-center gap-2 mt-4">
+                        <a class="confirmation-btn primary" routerLink="/app/orders">
+                            Pogledaj porudžbine
+                        </a>
+                        <a class="confirmation-btn secondary" routerLink="/shop">
+                            Nastavi kupovinu
+                        </a>
+                    </div>
+                }
+
+                @if (status() === 'failed') {
+                    <div class="result-icon failed">
+                        <i class="bi bi-x-lg"></i>
+                    </div>
+                    <h2>Plaćanje nije uspelo.</h2>
+                    <p>Transakcija nije završena. Porudžbina nije potvrđena.</p>
+
+                    <div class="result-actions d-flex flex-wrap justify-content-center gap-2 mt-4">
+                        <a class="confirmation-btn primary" routerLink="/cart/delivery">
+                            Pokušaj ponovo 
+                        </a>
+                        <a class="confirmation-btn secondary" routerLink="/cart">
+                            Nazad na korpu
+                        </a>
+                    </div>
+                }
+
+                @if (status() === 'unknown') {
+                    <div class="result-icon unknown">
+                        <i class="bi bi-question-lg"></i>
+                    </div>
+                    <h2>Status plaćanja nije poznat</h2>
+                    <p>Nismo uspeli da pročitamo validan rezultat plaćanja sa ove stranice.</p>
+
+                    <div class="result-actions d-flex flex-wrap justify-content-center gap-2 mt-4">
+                        <a class="confirmation-btn primary" routerLink="/cart">
+                            Nazad na korpu
+                        </a>
+                        <a class="confirmation-btn secondary" routerLink="/shop">
+                            Nastavi kupovinu
+                        </a>
+                    </div>
+                }
+
+                @if (paymentIntentId()) {
+                    <small class="payment-reference d-block mt-4">
+                        Referenca plaćanja: {{ paymentIntentId() }}
+                    </small>
+                }
+            </section>
+        </main>
+    </div>
+</section>

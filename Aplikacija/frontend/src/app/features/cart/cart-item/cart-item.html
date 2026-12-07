@@ -1,0 +1,26 @@
+
+    <app-ui-card class="cart-item-card" [border]="false">
+        <div class="cart-item">
+            <div class="cart-item-image">
+                <img [src]="item().imageUrl" [alt]="item().name">
+            </div>
+
+            <div class="cart-item-details">
+                <h2 class="cart-item-title">
+                    {{ item().name }}@if (item().type === 'membership') { članarina }
+                </h2>
+                <app-cart-item-quantity-control
+                    [item]="item()"
+                    (increment)="increment.emit(item())"
+                    (decrement)="decrement.emit(item())"
+                    (remove)="remove.emit(item())">
+
+                </app-cart-item-quantity-control>
+            </div>
+
+            <div class="cart-item-price">
+                <span>Ukupno</span>
+                <strong>{{ finalPrice() | rsd }}</strong>
+            </div>
+        </div>
+    </app-ui-card>

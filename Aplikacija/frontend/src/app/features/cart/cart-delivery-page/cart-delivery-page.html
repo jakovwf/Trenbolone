@@ -1,0 +1,262 @@
+<section class="delivery-page w-100">
+    <div class="delivery-shell">
+        <header class="delivery-header d-flex align-items-center justify-content-between gap-3 p-3">
+            <h1>TRENBOLONE</h1>
+            <div class="secure-status d-flex align-items-center gap-2 px-2 py-1">
+                <span></span>
+                Sigurna veza
+            </div>
+        </header>
+
+        <div class="checkout-steps d-flex gap-4">
+            <span>01 Korpa</span>
+            @if(hasOnlyMembership()){
+                <span class="active">02 Plaćanje</span>
+            }
+            @else {
+                <span class="active">02 Dostava</span>
+            }
+            <span>03 Potvrda</span>
+        </div>
+
+        <div class="delivery-grid gap-4 p-3">
+            <main class="delivery-main">
+                
+         @if(!hasOnlyMembership()){
+                <section class="delivery-panel ps-3">
+                    <div class="section-title d-flex align-items-center gap-3 mb-3">
+                        <h2>
+                            @if (hasMembershipOnlyCart()) {
+                                Podaci za kupovinu
+                            }
+                            @else {
+                                Podaci za dostavu
+                            }
+                        </h2>
+                    </div>
+
+                    <div class="delivery-methods gap-3">
+                        @if (hasProductItems()) {
+                            <button
+                                type="button"
+                                class="method-card p-3 text-start"
+                                [class.active]="effectiveDeliveryMethod() === 'home'"
+                                (click)="selectHomeDelivery()">
+                                <strong>Kućna adresa</strong>
+                                <small>Dostava na adresu koju unesete.</small>
+                            </button>
+                        }
+
+                        <button
+                            type="button"
+                            class="method-card p-3 text-start"
+                            [class.active]="effectiveDeliveryMethod() === 'gym'"
+                            (click)="selectGymPickup()">
+                            <strong>
+                                @if (hasMembershipOnlyCart()) {
+                                    Online članarina
+                                }
+                                @else {
+                                    Preuzimanje u teretani
+                                }
+                            </strong>
+                            <small>Adresa za dostavu nije potrebna.</small>
+                        </button>
+
+                        @if (effectiveDeliveryMethod() === 'home') {
+                            <div class="delivery-address-form p-3 mt-2">
+                                <div class="address-fields">
+                                    <div class="address-field-group">
+                                        <label class="address-label">Grad <span class="required">*</span></label>
+                                        <input
+                                            type="text"
+                                            class="address-input"
+                                            [class.address-input-error]="isGradInvalid()"
+                                            placeholder="npr. Beograd"
+                                            [ngModel]="deliveryGrad()"
+                                            (ngModelChange)="onDeliveryGradChange($event)"
+                                            [disabled]="paymentReady()" />
+                                    </div>
+                                    <div class="address-field-group">
+                                        <label class="address-label">Ulica <span class="required">*</span></label>
+                                        <input
+                                            type="text"
+                                            class="address-input"
+                                            [class.address-input-error]="isUlicaInvalid()"
+                                            placeholder="npr. Knez Mihailova"
+                                            [ngModel]="deliveryUlica()"
+                                            (ngModelChange)="onDeliveryUlicaChange($event)"
+                                            [disabled]="paymentReady()" />
+                                    </div>
+                                    <div class="address-field-group address-field-small">
+                                        <label class="address-label">Kućni broj</label>
+                                        <input
+                                            type="text"
+                                            class="address-input"
+                                            placeholder="npr. 12A"
+                                            [ngModel]="deliveryKucniBroj()"
+                                            (ngModelChange)="onDeliveryKucniBrojChange($event)"
+                                            [disabled]="paymentReady()" />
+                                    </div>
+                                </div>
+
+                                @if (hasProductItems() && !hasValidDeliveryAddress()) {
+                                    <p class="delivery-hint mt-2 mb-0" [class.delivery-hint-error]="hasAddressValidationError()">
+                                        Grad i ulica su obavezni za kućnu dostavu.
+                                    </p>
+                                }
+
+                                @if (paymentReady() && getDeliveryAddress()) {
+                                    <p class="delivery-address-confirmed mt-2 mb-0">
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        Adresa za dostavu: <strong>{{ getDeliveryAddress() }}</strong>
+                                    </p>
+                                }
+                            </div>
+                        }
+                        @else {
+                            <div class="delivery-placeholder d-flex align-items-center gap-3 p-3 mt-2">
+                                <i class="bi bi-building-check"></i>
+                                <div>
+                                    <strong>Izabrano preuzimanje u teretani</strong>
+                                    <p>Porudžbinu preuzimate direktno na recepciji teretane.</p>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+            @else {
+                <section class="delivery-panel membership-panel ps-3">
+                    <div class="section-title d-flex align-items-center gap-3 mb-3">
+                        <h2>Članarina bez dostave</h2>
+                    </div>
+
+                    <div class="delivery-placeholder d-flex align-items-center gap-3 p-3 mt-2">
+                        <i class="bi bi-lightning-charge"></i>
+                        <div>
+                            <strong>Članarina se aktivira nakon plaćanja.</strong>
+                            <p>Nema fizičke isporuke. Posle uspešne uplate članarina se vezuje za vaš nalog.</p>
+                        </div>
+                    </div>
+                </section>
+            }
+            
+                <div class="delivery-actions d-flex justify-content-end gap-2 mt-4">
+                    <button class="delivery-btn secondary" type="button" (click)="backToCart()">Nazad na korpu</button>
+                    <button
+                      class="delivery-btn primary"
+                      type="button"
+                      [class.payment-ready-disabled]="paymentReady()"
+                      [disabled]="isLoading() || paymentReady()"
+                      (click)="continueToPayment()">
+                      @if (isLoading()) {
+                        <span class="delivery-loading-content">
+                            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                            Priprema...
+                        </span>
+                      }
+                      @else {
+                        Nastavi <i class="bi bi-arrow-right ms-2"></i>
+                      }
+                    </button>
+                </div>
+
+                @if (paymentReady()) {
+                    <section class="delivery-panel ps-3 mt-4">
+                        <div class="section-title d-flex align-items-center gap-3 mb-3">
+                            <h2>Plaćanje</h2>
+                        </div>
+
+                        <div id="payment-element" class="delivery-placeholder p-3 mt-2"></div>
+
+                        <div class="delivery-actions d-flex justify-content-end gap-2 mt-4">
+                            <button
+                                class="delivery-btn primary"
+                                type="button"
+                                [disabled]="isPaying()"
+                                (click)="pay()">
+                                @if (isPaying()) {
+                                    <span class="delivery-loading-content">
+                                        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                                        Plaćanje...
+                                    </span>
+                                }
+                                @else {
+                                    Plati sada
+                                }
+                            </button>
+                        </div>
+                    </section>
+                }
+            </main>
+
+            <aside class="delivery-summary p-3">
+                <h3>Pregled porudžbine</h3>
+
+                <div class="summary-block d-flex flex-column gap-3">
+                    <div class="summary-row d-flex align-items-center justify-content-between gap-3">
+                        <span>Međuzbir</span>
+                        <strong>{{ getSubtotal() | rsd }}</strong>
+                    </div>
+
+                    <div class="summary-row d-flex align-items-center justify-content-between gap-3">
+                        <span>Procenjeni PDV</span>
+                        <strong>{{ getEstimatedTax() | rsd }}</strong>
+                    </div>
+
+                    <div class="summary-row d-flex align-items-center justify-content-between gap-3">
+                        <span>Stavke</span>
+                        <strong>
+                            @if (hasOnlyMembership()) {
+                                Članarina
+                            }
+                            @else {
+                                Proizvodi
+                            }
+                        </strong>
+                    </div>
+
+                    <div class="summary-row d-flex align-items-center justify-content-between gap-3">
+                        <span>Dostava</span>
+                        <strong>
+                            @if (hasOnlyMembership()) {
+                                Nije potrebna
+                            }
+                            @else {
+                                Izabrana
+                            }
+                        </strong>
+                    </div>
+
+                    <div class="summary-row d-flex align-items-center justify-content-between gap-3">
+                        <span>Plaćanje</span>
+                        <strong>
+                            @if (paymentReady()) {
+                                Spremno
+                            }
+                            @else {
+                                Na čekanju
+                            }
+                        </strong>
+                    </div>
+                </div>
+
+                <div class="summary-total d-flex align-items-center justify-content-between gap-3 mt-4 pt-3">
+                    <span>Ukupno</span>
+                    <strong>{{ getOrderTotal() | rsd }}</strong>
+                </div>
+
+                <small class="summary-secure d-block text-center mt-4">
+                    Plaćanje je zaštićeno sigurnom vezom
+                </small>
+
+                @if (errorMessage()) {
+                  <div class="delivery-error mt-3">
+                    {{ errorMessage() }}
+                  </div>
+                }
+            </aside>
+        </div>
+    </div>
+</section>

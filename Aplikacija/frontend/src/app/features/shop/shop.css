@@ -1,0 +1,31 @@
+.shop-type-changer{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+}
+.selectable-type{
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid var(--tren-border);
+    text-align:center;
+    cursor: pointer;
+    background-color: var(--tren-bg);
+    color:var(--tren-text);
+    transition: border-color 180ms ease, color 180ms ease;
+    border-radius: 8px 8px 4px 4px;
+}
+.intro{
+    grid-column: 1 / -1;
+}
+.selectable-type:hover{
+    border-bottom: 1px solid var(--tren-between);
+    color:var(--tren-between);
+}
+.currently-selected{
+    border-bottom: 1px solid var(--tren-primary);
+    color: var(--tren-primary);
+}
+.currently-selected:hover{
+    border-bottom: 1px solid var(--tren-hover);
+    color: var(--tren-hover);
+}
