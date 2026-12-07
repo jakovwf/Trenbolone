@@ -13,4 +13,4 @@ jobs:
     runs-on: self-hosted
     steps:
       - name: Deploy to home server
-        run: /home/kovja/deploy.sh /home/kovja/Trenbolone main trenbolone_backend
+        run: /home/kovja/deploy.sh /home/kovja/Trenbolone/Aplikacija main trenbolone_backend
