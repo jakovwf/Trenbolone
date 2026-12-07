@@ -83,10 +83,13 @@ builder.Services.AddCors(options =>
               .WithOrigins(
                   "http://localhost:4200",
                   "https://localhost:4200",
-                  "https://trenbolone.onrender.com")
+                  "https://trenbolone.onrender.com",
+                  "http://100.111.75.61:4200")
               .AllowCredentials();
     });
 });
+
+builder.Services.AddHealthChecks();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -107,6 +110,7 @@ app.UseCors("CORS");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapHealthChecks("/health").AllowAnonymous();
 app.Run();
 
 static void LoadLocalEnvFile()
