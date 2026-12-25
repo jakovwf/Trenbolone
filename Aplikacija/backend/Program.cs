@@ -11,6 +11,7 @@ using TrenboloneAPI.Services.Interfaces;
 using TrenboloneAPI.Settings;
 using TrenboloneAPI.BackgroundServices;
 using TrenboloneAPI.Middleware;
+using TrenboloneAPI.HealthChecks;
 
 LoadLocalEnvFile();
 
@@ -83,13 +84,13 @@ builder.Services.AddCors(options =>
               .WithOrigins(
                   "http://localhost:4200",
                   "https://localhost:4200",
-                  "https://trenbolone.onrender.com",
-                  "http://100.111.75.61:4200")
+                  "https://elfak037.tail376036.ts.net:8445")
               .AllowCredentials();
     });
 });
 
-builder.Services.AddHealthChecks();
+builder.Services.AddHealthChecks()
+    .AddCheck<DatabaseHealthCheck>("database");
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();

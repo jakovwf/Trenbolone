@@ -27,7 +27,7 @@ namespace TrenboloneAPI.Tests.IntegrationTests
 
             var jwtSettings = Options.Create(new JwtSettings
             {
-                SecretKey = "mQQfuefHe6TFIY4Gc70LFpMAX0o/9J4QtLY4EXP+dw8=",
+                SecretKey = "test-only-jwt-key-not-a-real-secret-0123456789",
                 Issuer = "TrenboloneAPI",
                 Audience = "TrenboloneApp",
                 AccessTokenExpiryMinutes = 15,
